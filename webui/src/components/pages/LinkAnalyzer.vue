@@ -1,6 +1,6 @@
 <template>
-	<div id="analyzer_tab" class="image-header">
-		<h1 class="mb-8 text-5xl capitalize">{{ $t('sidebar.linkAnalyzer') }}</h1>
+	<div id="analyzer_tab">
+		<h1 class="page-title capitalize">{{ $t('sidebar.linkAnalyzer') }}</h1>
 
 		<div v-if="link === ''">
 			<p>
@@ -16,16 +16,11 @@
 		</div>
 
 		<div v-else>
-			<header
-				class="flex items-center"
-				:style="{
-					'background-image':
-						'linear-gradient(to bottom, transparent 0%, var(--main-background) 100%), url(\'' + image + '\')'
-				}"
-			>
-				<div>
+			<header class="release-header">
+				<img class="release-header__cover" :src="image" alt="" />
+				<div class="release-header__text">
 					<h1 class="m-0">{{ title }}</h1>
-					<h2 v-if="type === 'track'" class="m-0 mb-3 text-lg">
+					<h2 v-if="type === 'track'" class="m-0">
 						<i18n path="globals.by" tag="span">
 							<template #artist>
 								<router-link
@@ -54,7 +49,7 @@
 							</template>
 						</i18n>
 					</h2>
-					<h2 v-else-if="type === 'album'" class="m-0 mb-3 text-lg">
+					<h2 v-else-if="type === 'album'" class="m-0">
 						<i18n path="globals.by" tag="span">
 							<template #artist>
 								<router-link
@@ -70,16 +65,14 @@
 						{{ ` • ${$tc('globals.listTabs.trackN', data.nb_tracks)}` }}
 					</h2>
 				</div>
-				<div
-					role="button"
+				<button
 					aria-label="download"
 					:data-link="link"
-					class="grid w-16 h-16 ml-auto rounded-full cursor-pointer bg-primary text-grayscale-870 place-items-center"
-					@contextmenu.prevent="openQualityModal"
+					class="fab fab--big"
 					@click.stop="addToQueue"
 				>
-					<i class="text-4xl material-icons" :title="$t('globals.download_hint')">get_app</i>
-				</div>
+					<i class="material-icons" :title="$t('globals.download_hint')">file_download</i>
+				</button>
 			</header>
 			<table class="table">
 				<tr v-if="data.id">
@@ -258,5 +251,3 @@ export default {
 	}
 }
 </script>
-
-<style></style>

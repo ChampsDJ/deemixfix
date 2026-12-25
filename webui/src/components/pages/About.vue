@@ -1,8 +1,8 @@
 <template>
 	<div id="about_tab">
-		<h1 class="mb-8 text-5xl capitalize">{{ $t('sidebar.about') }}</h1>
+		<h1 class="page-title capitalize">{{ $t('sidebar.about') }}</h1>
 
-		<div class="inline-flex px-4 py-2 mb-8 rounded-full" :class="{ 'bg-green-500': isOnline, 'bg-red-500': !isOnline }">
+		<div class="app-status" :class="{ offline: !isOnline }">
 			<span class="text-sm uppercase-first-letter">
 				{{ $t(`about.appStatus.${isOnline ? 'online' : 'offline'}`) }}
 			</span>
@@ -37,6 +37,12 @@
 
 		<h2>Changelog</h2>
 		<ul class="no-dots" style="font-size: 15px;">
+			<h3>25/12/2026</h3>
+			- New look for the whole app, with 8 color themes in Settings<br>
+			- The download queue slides out when you add something<br>
+			- Settings are grouped, so there is less to scroll<br>
+			- Faster playlists, queue and album pages<br>
+			<br>
 			<h3>08/08/2024</h3>
 			- Icon colors<br>
 			- Created <a target="_blank" href="https://t.me/DeemixFix"> Releases Channel </a>Subscribe for
@@ -240,75 +246,48 @@ export default defineComponent({
 </script>
 
 <style scoped>
-li, p, a {
-	letter-spacing: 0.4px;
-	font-size: 20px;
-	line-height: 1.2;
+#about_tab {
+	max-width: 860px;
 }
-
+h2 {
+	margin: 28px 0 10px;
+}
+h3 {
+	margin-bottom: 4px;
+}
+ul {
+	margin-bottom: 14px;
+	padding-left: 20px;
+}
+ul.no-dots {
+	padding-left: 0;
+	list-style: none;
+}
+li {
+	margin-bottom: 4px;
+}
 i {
 	vertical-align: middle;
 }
-
 i::v-deep svg {
-	fill: white;
 	width: 20px;
+	fill: currentColor;
 }
-
-:link {
-	text-decoration: none;
+.subheading {
+	color: var(--ink-faint);
+	font: 400 14px var(--font-body);
 }
-
-#about_tab {
-	margin-bottom: 40px;
+.app-status {
+	display: inline-flex;
+	margin-bottom: 16px;
+	padding: 3px 12px;
+	border: 1px solid var(--green);
+	border-radius: 99px;
+	color: var(--green);
+	font-size: 14px;
 }
-
-h2 {
-	text-transform: capitalize;
-}
-
-h2:not(.page_heading) {
-	font-size: 2rem;
-	border-bottom: 1px solid rgba(51, 51, 51, 0.25);
-	padding-top: 2rem;
-	padding-bottom: 1rem;
-}
-
-h2 .subheading {
-	display: block;
-	font-size: 0.5em;
-	margin-top: 0.5em;
-	font-weight: normal;
-	opacity: 0.8;
-	text-transform: none;
-}
-
-p {
-	margin: 0 !important;
-}
-
-ul li {
-	margin-bottom: 7px;
-}
-h2 + ul {
-	margin-top: 1rem;
-}
-ul + ul {
-	margin-top: 1.25rem;
-}
-ul.no-dots {
-	list-style-type: none;
-}
-ul:not(.no-dots) {
-	list-style-type: none;
-}
-ul:not(.no-dots) li {
-	position: relative;
-}
-ul:not(.no-dots) li::before {
-	content: '—';
-	position: absolute;
-	left: -30px;
-	opacity: 0.25;
+.app-status.offline {
+	border-color: var(--red);
+	color: var(--red);
 }
 </style>

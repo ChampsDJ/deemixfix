@@ -1,4 +1,5 @@
 import { postToServer } from '@/utils/api'
+import EventBus from '@/utils/EventBus'
 
 /**
  * @param {string} url
@@ -8,6 +9,7 @@ export function sendAddToQueue (url, bitrate = null) {
   if (!url) throw new Error('No URL given to sendAddToQueue function!')
 
   postToServer('addToQueue', { url, bitrate })
+  EventBus.$emit('downloads:open')
 }
 
 /**

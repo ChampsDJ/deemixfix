@@ -1,0 +1,138 @@
+/* The same 8 color themes as KandiCUT. Colors live only here; a tile in Settings shows its theme by carrying the same data-theme.
+   A new theme needs a block here, a line in src/use/theme.js and its background in public/index.ejs. */
+[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #17181c;
+	--panel: #202227;
+	--panel-2: #2a2d34;
+	--panel-3: #363a43;
+	--line: #434853;
+	--ink: #f5f6f8;
+	--ink-soft: #cdd1d9;
+	--ink-faint: #a0a6b2;
+	--link: #86c5ea;
+	--green: #7fd6a4;
+	--amber: #f0c36a;
+	--red: #f59a9f;
+	--accent: #c73a72;
+	--on-accent: #ffffff;
+}
+[data-theme="light"] {
+	color-scheme: light;
+	--bg: #eef0f3;
+	--panel: #ffffff;
+	--panel-2: #f3f4f7;
+	--panel-3: #e4e7ec;
+	--line: #cbd0d9;
+	--ink: #1c1f26;
+	--ink-soft: #424855;
+	--ink-faint: #5f6673;
+	--link: #1a639c;
+	--green: #1b7243;
+	--amber: #805300;
+	--red: #b52a36;
+	--accent: #b92f67;
+	--on-accent: #ffffff;
+}
+[data-theme="ocean"] {
+	color-scheme: dark;
+	--bg: #101c26;
+	--panel: #172834;
+	--panel-2: #203542;
+	--panel-3: #2b4453;
+	--line: #385565;
+	--ink: #f1f7fa;
+	--ink-soft: #c3d5de;
+	--ink-faint: #96afbc;
+	--link: #7fd0dc;
+	--green: #7fd6a4;
+	--amber: #f0c36a;
+	--red: #f59a9f;
+	--accent: #1f7a8c;
+	--on-accent: #ffffff;
+}
+[data-theme="forest"] {
+	color-scheme: dark;
+	--bg: #141c17;
+	--panel: #1d2821;
+	--panel-2: #27352c;
+	--panel-3: #334539;
+	--line: #425747;
+	--ink: #f3f8f4;
+	--ink-soft: #c8d7cc;
+	--ink-faint: #9db1a3;
+	--link: #93d3ae;
+	--green: #7fd6a4;
+	--amber: #f0c36a;
+	--red: #f59a9f;
+	--accent: #34794f;
+	--on-accent: #ffffff;
+}
+[data-theme="cocoa"] {
+	color-scheme: dark;
+	--bg: #1e1815;
+	--panel: #2a221e;
+	--panel-2: #372d28;
+	--panel-3: #463a34;
+	--line: #594a42;
+	--ink: #faf5f1;
+	--ink-soft: #dccfc6;
+	--ink-faint: #b5a49a;
+	--link: #ecb98c;
+	--green: #7fd6a4;
+	--amber: #f0c36a;
+	--red: #f59a9f;
+	--accent: #a8553a;
+	--on-accent: #ffffff;
+}
+[data-theme="berry"] {
+	color-scheme: dark;
+	--bg: #1e161d;
+	--panel: #2a1f29;
+	--panel-2: #372a35;
+	--panel-3: #463643;
+	--line: #594655;
+	--ink: #faf4f8;
+	--ink-soft: #dccdd8;
+	--ink-faint: #b5a1af;
+	--link: #e3a8cb;
+	--green: #7fd6a4;
+	--amber: #f0c36a;
+	--red: #f59a9f;
+	--accent: #a83e73;
+	--on-accent: #ffffff;
+}
+[data-theme="sky"] {
+	color-scheme: light;
+	--bg: #e3edf5;
+	--panel: #f9fcfe;
+	--panel-2: #edf4f9;
+	--panel-3: #d8e5ef;
+	--line: #b9ccda;
+	--ink: #172530;
+	--ink-soft: #38505f;
+	--ink-faint: #526a79;
+	--link: #14608f;
+	--green: #1b7243;
+	--amber: #805300;
+	--red: #b52a36;
+	--accent: #20699b;
+	--on-accent: #ffffff;
+}
+[data-theme="peach"] {
+	color-scheme: light;
+	--bg: #f7eae2;
+	--panel: #fffaf6;
+	--panel-2: #fbf0e9;
+	--panel-3: #f1ded2;
+	--line: #dec3b3;
+	--ink: #2e2019;
+	--ink-soft: #5a4338;
+	--ink-faint: #745a4d;
+	--link: #94481f;
+	--green: #1b7243;
+	--amber: #805300;
+	--red: #b52a36;
+	--accent: #b04a2e;
+	--on-accent: #ffffff;
+}

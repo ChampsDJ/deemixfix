@@ -1,43 +1,24 @@
 import { ref, watch } from '@vue/composition-api'
 
-/**
- * @typedef {string} Theme
- */
+// Their colors are in src/styles/css/themes.css
+export const THEMES = [
+  { id: 'dark', name: 'Dark' },
+  { id: 'light', name: 'Light' },
+  { id: 'ocean', name: 'Ocean' },
+  { id: 'forest', name: 'Forest' },
+  { id: 'cocoa', name: 'Cocoa' },
+  { id: 'berry', name: 'Berry' },
+  { id: 'sky', name: 'Sky' },
+  { id: 'peach', name: 'Peach' }
+]
 
-const THEMES = {
-  dark: 'dark',
-  light: 'light'
-}
+// public/index.ejs has already picked the stored theme, or a valid one instead
+const currentTheme = ref(document.documentElement.dataset.theme || THEMES[0].id)
 
-const initialTheme = window.localStorage.getItem('selectedTheme') || document.documentElement.dataset.theme || THEMES.dark
-const currentTheme = ref(initialTheme)
-
-watch(currentTheme, (newTheme, oldTheme) => {
-  // No operation needed
-  if (oldTheme === newTheme) return
-
+watch(currentTheme, newTheme => {
   window.localStorage.setItem('selectedTheme', newTheme)
   document.documentElement.dataset.theme = newTheme
-
-  animateAllElements()
-})
-
-function animateAllElements () {
-  // Animating everything to have a smoother theme switch
-  const allElements = document.querySelectorAll('*')
-
-  allElements.forEach(el => {
-    el.classList.add('changing-theme')
-  })
-
-  document.documentElement.addEventListener('transitionend', function transitionHandler () {
-    allElements.forEach(el => {
-      el.classList.remove('changing-theme')
-    })
-
-    document.documentElement.removeEventListener('transitionend', transitionHandler)
-  })
-}
+}, { immediate: false })
 
 export const useTheme = () => ({
   THEMES,

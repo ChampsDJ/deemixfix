@@ -1,14 +1,14 @@
 <template>
-	<BaseAccordion style="--arrow-v-align: baseline; margin-bottom: 3rem">
+	<BaseAccordion class="template-variables">
 		<template #title>
 			<slot name="title"></slot>
 		</template>
 
-		<div class="flex flex-wrap p-4 space-x-2 rounded-2xl bg-background-secondary">
+		<div class="template-variables__list">
 			<span
 				v-for="(templateVariable, i) in templateVariables"
 				:key="i"
-				class="inline-block p-2 mt-2 tracking-wider rounded cursor-pointer bg-panels-bg first:ml-2 hover:shadow-outline"
+				class="template-variables__item"
 				@click="$emit('variable-click', templateVariable)"
 			>
 				{{ templateVariable }}
@@ -30,3 +30,28 @@ export default {
 	}
 }
 </script>
+
+<style>
+.template-variables {
+	margin-top: 8px;
+	color: var(--link);
+}
+.template-variables__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 10px;
+}
+.template-variables__item {
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: var(--panel-2);
+	color: var(--ink);
+	font-size: 13.5px;
+	cursor: pointer;
+}
+.template-variables__item:hover {
+	border-color: var(--link);
+}
+</style>

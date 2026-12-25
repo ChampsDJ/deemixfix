@@ -1,6 +1,6 @@
 <template>
 	<div class="favorites">
-		<h1 class="mb-8 text-5xl">
+		<h1 class="page-title">
 			{{ $t('favorites.title') }}
 			<div ref="reloadButton" aria-label="reload" class="inline-block clickable" role="button" @click="refreshFavorites">
 				<i :class="{ hidden: isRefreshingFavorites }" class="material-icons">sync</i>
@@ -18,7 +18,7 @@
 					</BaseTab>
 				</BaseTabs>
 
-				<button v-if="!activeTabEmpty" class="btn btn-primary" style="margin-bottom: 2rem" @click="downloadAllOfType">
+				<button v-if="!activeTabEmpty" class="btn btn-primary" style="margin-bottom: 20px" @click="downloadAllOfType">
 					{{ $t('globals.download', { thing: $tc(`globals.listTabs.${activeTab}N`, getTabLength()) }) }}
 				</button>
 
@@ -65,13 +65,13 @@
 						</div>
 					</div>
 					<div v-else>
-						<h1>{{ $t('favorites.noPlaylists') }}</h1>
+						<p class="secondary-text">{{ $t('favorites.noPlaylists') }}</p>
 					</div>
 				</div>
 
 				<div v-show="activeTab === 'album'">
 					<div v-if="albums.length === 0">
-						<h1>{{ $t('favorites.noAlbums') }}</h1>
+						<p class="secondary-text">{{ $t('favorites.noAlbums') }}</p>
 					</div>
 					<div v-if="albums.length > 0" class="release-grid">
 						<router-link v-for="release in albums" :key="release.id" :to="{ name: 'Album', params: { id: release.id } }"
@@ -87,7 +87,7 @@
 
 				<div v-show="activeTab === 'artist'">
 					<div v-if="artists.length == 0">
-						<h1>{{ $t('favorites.noArtists') }}</h1>
+						<p class="secondary-text">{{ $t('favorites.noArtists') }}</p>
 					</div>
 					<div v-if="artists.length > 0" class="release-grid">
 						<router-link v-for="release in artists" :key="release.id" :to="{ name: 'Artist', params: { id: release.id } }"
@@ -102,18 +102,18 @@
 
 				<div v-show="activeTab === 'track'">
 					<div v-if="tracks.length == 0">
-						<h1>{{ $t('favorites.noTracks') }}</h1>
+						<p class="secondary-text">{{ $t('favorites.noTracks') }}</p>
 					</div>
 					<table v-if="tracks.length > 0" class="table">
 						<tr v-for="track in tracks" class="track_row">
-							<td :class="{ first: track.position === 1 }" class="p-3 text-center cursor-default">
+							<td class="table__cell--small">
 								{{ track.position }}
 							</td>
-							<td>
+							<td class="table__icon">
 								<span :data-preview="track.preview" class="relative inline-block rounded cursor-pointer"
 									@click="playPausePreview">
 									<PreviewControls v-if="track.preview" />
-									<img :src="track.album.cover_small" class="rounded coverart" />
+									<img :src="track.album.cover_small" class="rounded coverart" loading="lazy" decoding="async" />
 								</span>
 							</td>
 							<td class="table__cell--large">
@@ -133,14 +133,9 @@
 							<td class="table__cell--small">
 								{{ convertDuration(track.duration) }}
 							</td>
-							<td :data-link="track.link" aria-label="download" class="cursor-pointer group" role="button"
+							<td :data-link="track.link" aria-label="download" class="cursor-pointer table__cell--action" role="button"
 								@click.stop="addToQueue">
-								<div class="table__cell-content table__cell-content--vertical-center">
-									<i :title="$t('globals.download_hint')"
-										class="transition-colors duration-150 ease-in-out material-icons group-hover:text-primary">
-										get_app
-									</i>
-								</div>
+								<i class="material-icons row-download" :title="$t('globals.download_hint')">file_download</i>
 							</td>
 						</tr>
 					</table>

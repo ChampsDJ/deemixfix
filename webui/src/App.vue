@@ -15,7 +15,7 @@
 		<BaseLoadingPlaceholder
 			:text=loadingText
 			:hidden="isSocketConnected"
-			additional-classes="absolute top-0 left-0 w-screen h-screen bg-black bg-opacity-50 z-50"
+			additional-classes="absolute top-0 left-0 w-screen h-screen bg-black bg-opacity-75 text-white z-50"
 		/>
 
 		<TheTrackPreview />
@@ -76,11 +76,20 @@ export default {
 <style>
 .app-container {
 	display: flex;
+	height: 100vh;
 }
 
 .content-container {
-	width: 100%;
 	display: flex;
+	flex: 1;
 	flex-direction: column;
+	min-width: 0;
+}
+
+/* Where there's room, the page makes way for the open queue; in a small window the queue lies over it. */
+@media (min-width: 1100px) {
+	.queue-open .content-container {
+		margin-right: var(--queue-width);
+	}
 }
 </style>

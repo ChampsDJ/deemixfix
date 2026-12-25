@@ -11,19 +11,19 @@
 			<table v-else class="table w-full table--tracks">
 				<thead v-if="wantHeaders">
 					<tr class="capitalize">
-						<th class="h-12 pb-3" colspan="2">{{ $tc('globals.listTabs.title', 1) }}</th>
-						<th class="h-12 pb-3">{{ $tc('globals.listTabs.artist', 1) }}</th>
-						<th class="h-12 pb-3">{{ $tc('globals.listTabs.album', 1) }}</th>
-						<th class="h-12 pb-3">
+						<th colspan="2">{{ $tc('globals.listTabs.title', 1) }}</th>
+						<th>{{ $tc('globals.listTabs.artist', 1) }}</th>
+						<th>{{ $tc('globals.listTabs.album', 1) }}</th>
+						<th>
 							<i class="material-icons">timer</i>
 						</th>
-						<th class="h-12 pb-3" style="width: 3.5rem"></th>
+						<th style="width: 3.5rem"></th>
 					</tr>
 				</thead>
 
 				<tbody>
 					<tr v-for="track in viewInfo.data.slice(0, itemsToShow)" :key="track.trackLink">
-						<td class="table__icon table__icon--big">
+						<td class="table__icon">
 							<span
 								class="relative inline-block rounded cursor-pointer"
 								:data-preview="track.trackPreview"
@@ -31,7 +31,7 @@
 							>
 								<PreviewControls v-if="track.trackPreview" />
 
-								<img class="rounded coverart" :src="track.albumPicture" />
+								<img class="rounded coverart" loading="lazy" decoding="async" :src="track.albumPicture" />
 							</span>
 						</td>
 
@@ -73,17 +73,12 @@
 						</td>
 
 						<td
-							class="cursor-pointer table__cell--center group"
+							class="cursor-pointer table__cell--action"
 							:data-link="track.trackLink"
 							aria-label="download"
 							@click.stop="$emit('add-to-queue', $event)"
 						>
-							<i
-								class="transition-colors duration-150 ease-in-out material-icons group-hover:text-primary"
-								:title="$t('globals.download_hint')"
-							>
-								get_app
-							</i>
+							<i class="material-icons row-download" :title="$t('globals.download_hint')">file_download</i>
 						</td>
 					</tr>
 				</tbody>

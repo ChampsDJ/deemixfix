@@ -1,19 +1,12 @@
 <template>
-	<div ref="root" class="relative fixed-footer bg-background-main image-header">
-		<header
-			:style="{
-				'background-image':
-					'linear-gradient(to bottom, transparent 0%, var(--main-background) 100%), url(\'' + image + '\')'
-			}"
-		>
-			<h1 class="flex items-center m-0 text-5xl">
-				{{ title }} <i v-if="explicit" class="material-icons title-icon title-icon--right">explicit</i>
-			</h1>
-
-			<h2 class="m-0 mb-3 text-lg">
+	<div ref="root" class="fixed-footer">
+		<header class="release-header">
+			<img v-if="image" class="release-header__cover" :src="image" alt="" />
+			<div class="release-header__text">
+				<h1>{{ title }} <i v-if="explicit" class="material-icons title-icon title-icon--right">explicit</i></h1>
 				<p v-if="metadata">{{ metadata }}</p>
 				<p v-if="release_date">{{ release_date }}</p>
-			</h2>
+			</div>
 		</header>
 
 		<table class="table table--tracklist">
@@ -29,7 +22,7 @@
 					<th>
 						<i class="material-icons">timer</i>
 					</th>
-					<th v-if="isLoggedIn" class="table__icon table__cell--center clickable">
+					<th v-if="isLoggedIn" class="table__cell--action clickable">
 						<input class="selectAll" type="checkbox" @click="toggleAll" />
 					</th>
 				</tr>
@@ -57,7 +50,7 @@
 								</div>
 							</td>
 							<td class="table__cell--small table__cell--center track_position">
-								{{ type === 'album' ? track.track_position : body.indexOf(track) + 1 }}
+								{{ type === 'album' ? track.track_position : index + 1 }}
 							</td>
 							<td class="table__cell--large table__cell--with-icon">
 								<div class="table__cell-content table__cell-content--vertical-center">
@@ -93,7 +86,7 @@
 							>
 								{{ convertDuration(track.duration) }}
 							</td>
-							<td v-if="isLoggedIn" class="table__icon table__cell--center">
+							<td v-if="isLoggedIn" class="table__cell--action">
 								<input v-model="track.selected" class="clickable" type="checkbox" />
 							</td>
 						</tr>
@@ -111,7 +104,7 @@
 					</template>
 				</template>
 				<template v-else>
-					<tr v-for="(track, i) in body">
+					<tr v-for="(track, i) in body" :key="i">
 						<td>
 							<i
 								v-if="track.preview_url"
@@ -136,19 +129,19 @@
 						<td>{{ track.artists[0].name }}</td>
 						<td>{{ track.album.name }}</td>
 						<td>{{ convertDuration(Math.floor(track.duration_ms / 1000)) }}</td>
-						<td v-if="isLoggedIn"><input v-model="track.selected" class="clickable" type="checkbox" /></td>
+						<td v-if="isLoggedIn" class="table__cell--action"><input v-model="track.selected" class="clickable" type="checkbox" /></td>
 					</tr>
 				</template>
 			</tbody>
 		</table>
 		<span v-if="label" style="opacity: 0.4; margin-top: 8px; display: inline-block; font-size: 13px">{{ label }}</span>
-		<footer class="bg-background-main">
+		<footer>
 			<template v-if="isLoggedIn">
-				<button :data-link="link" class="mr-2 btn btn-primary" @click.stop="addToQueue">
+				<button :data-link="link" class="btn" @click.stop="addToQueue">
 					{{ `${$t('globals.download', { thing: $tc(`globals.listTabs.${type}`, 1) })}` }}
 				</button>
-				<button :data-link="selectedLinks()" class="flex items-center btn btn-primary" @click.stop="addToQueue">
-					{{ $t('tracklist.downloadSelection') }}<i class="ml-2 material-icons">file_download</i>
+				<button :data-link="selectedLinks()" class="btn btn-primary" @click.stop="addToQueue">
+					{{ $t('tracklist.downloadSelection') }}<i class="material-icons">file_download</i>
 				</button>
 			</template>
 			<p v-else>
@@ -180,10 +173,16 @@ export default {
 			type: 'empty',
 		}
 	},
-	mounted() {
+	// Only the page on screen listens: the ones kept in memory would all redraw with every album you open
+	activated() {
 		EventBus.$on('showAlbum', this.showAlbum)
 		EventBus.$on('showPlaylist', this.showPlaylist)
 		EventBus.$on('showSpotifyPlaylist', this.showSpotifyPlaylist)
+	},
+	deactivated() {
+		EventBus.$off('showAlbum', this.showAlbum)
+		EventBus.$off('showPlaylist', this.showPlaylist)
+		EventBus.$off('showSpotifyPlaylist', this.showSpotifyPlaylist)
 	},
 	computed: {
 		...mapGetters(['isLoggedIn'])

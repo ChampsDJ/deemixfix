@@ -13,6 +13,7 @@
 		"dev": "npm-run-all --parallel watch:server watch:js",
 		"test": "jest",
 		"test-watch": "jest --watch",
+		"test:ui": "playwright test -c tests/e2e/playwright.config.js",
 		"testlang": "node ./tests/testlang.js"
 	},
 	"dependencies": {
@@ -41,6 +42,7 @@
 	"devDependencies": {
 		"@babel/core": "7.24.9",
 		"@babel/plugin-transform-modules-commonjs": "7.24.8",
+		"@playwright/test": "1.57.0",
 		"@types/jest": "26.0.24",
 		"@types/node": "14.14.37",
 		"babel-jest": "27.0.6",

@@ -150,104 +150,65 @@ export default defineComponent({
 </script>
 
 <style>
-#search-wrapper {
-	width: 100%;
-	margin: 0 auto;
-}
-
-input[type='search']::-webkit-search-cancel-button {
-	-webkit-appearance: none;
-	width: 28px;
-	height: 28px;
-	background-color: var(--foreground);
-	-webkit-mask-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='28' viewBox='0 0 24 24' width='28'%3E%%3Cpath fill='%23ffffff' d='M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z'/%3E3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-	mask-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='28' viewBox='0 0 24 24' width='28'%3E%%3Cpath fill='%23ffffff' d='M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z'/%3E3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-}
-
 #search {
-	align-items: center;
-	background-color: var(--secondary-background);
-	border-radius: 15px;
-	border: 1px solid transparent;
 	display: flex;
-	margin: 16px;
-	overflow: hidden;
-	padding: 0 1em;
-	transition: border 200ms ease-in-out;
+	align-items: center;
+	height: 48px;
+	margin: 18px 48px 0 28px;
+	padding: 0 14px 0 16px;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: var(--panel);
+}
+#search:hover {
+	border-color: var(--ink-faint);
+}
+#search:focus-within {
+	border-color: var(--link);
 }
 
 #search .search__icon {
-	width: 2rem;
-	height: 2rem;
-}
-
-#search .search__icon i {
-	font-size: 2rem;
-	color: var(--foreground);
-}
-
-#search .search__icon i::selection {
-	background: none;
+	display: flex;
+	color: var(--ink-faint);
 }
 
 #search #searchbar {
-	height: 45px;
-	padding-left: 0.5em;
-	border: 0px;
-	border-radius: 0px;
-	background-color: var(--secondary-background);
-	color: var(--foreground);
-	font-size: 1.2rem;
-	font-family: 'Open Sans';
-	font-weight: 300;
-	margin-bottom: 0;
+	height: 100%;
+	padding: 0 12px;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font: 16px var(--font-body);
 }
-
+#search #searchbar::placeholder {
+	color: var(--ink-faint);
+	opacity: 1;
+}
 #search #searchbar:focus {
 	outline: none;
 }
 
 #search #searchbar::-webkit-search-cancel-button {
-	appearance: none;
-	width: 28px;
-	height: 28px;
-	background-color: var(--foreground);
-	mask-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='28' viewBox='0 0 24 24' width='28'%3E%%3Cpath fill='%23ffffff' d='M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z'/%3E3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-}
-
-#search #searchbar:-webkit-autofill,
-#search #searchbar:-webkit-autofill:hover,
-#search #searchbar:-webkit-autofill:focus,
-#search #searchbar:-webkit-autofill:active {
-	box-shadow: 0 0 0 45px var(--secondary-background) inset !important;
+	width: 22px;
+	height: 22px;
+	background-color: var(--ink-soft);
+	cursor: pointer;
+	-webkit-appearance: none;
+	-webkit-mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #search .searchButton {
-	background-color: var(--primary-color);
-	color: var(--primary-text);
-	height: 100%;
+	display: grid;
+	flex: none;
+	place-items: center;
 	width: 48px;
-	display: flex;
+	height: 36px;
+	border-radius: 99px;
+	background: var(--accent);
+	color: var(--on-accent);
 	text-decoration: none;
-	align-items: center;
-	justify-content: center;
-	border-radius: 10px;
-	margin: 0 7px;
 }
-
-#search .searchButton i {
-	font-size: 2rem;
-}
-
-#search .searchButton i::selection {
-	background: none;
-}
-
-#search:focus-within {
-	border: 1px solid var(--foreground);
-}
-
 #search.showSearchButton {
-	padding: 0 0 0 1em;
+	padding-right: 5px;
 }
 </style>

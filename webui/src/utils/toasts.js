@@ -106,7 +106,7 @@ export const toast = function (msg, icon = null, dismiss = true, id = null) {
         }
       },
       offset: {
-        x: window.localStorage.getItem('slimSidebar') === 'true' ? '3rem' : '14rem'
+        x: window.localStorage.getItem('slimSidebar') === 'true' ? '56px' : '88px'
       }
     }).showToast()
     if (id) {

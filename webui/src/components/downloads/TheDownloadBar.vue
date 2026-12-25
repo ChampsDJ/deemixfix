@@ -1,66 +1,53 @@
 <template>
-	<section
-		id="download_tab_container"
-		ref="container"
-		class="block h-screen bg-panels-bg text-foreground"
-		:class="{ 'tab-hidden': !isExpanded, 'w-8': !isExpanded }"
-		:data-label="$t('downloads')"
-		aria-label="downloads"
-		@transitionend="$refs.container.style.transition = ''"
-	>
-		<!-- Drag handler -->
-		<div
-			v-show="isExpanded"
-			class="absolute w-4 h-full bg-grayscale-200"
-			style="cursor: ew-resize"
-			@mousedown.prevent="startDrag"
-		></div>
-
-		<!-- Bar toggler -->
-		<i
+	<section id="download_tab_container" :class="{ 'tab-hidden': !isExpanded }" aria-label="downloads">
+		<!-- Slides the queue in and out -->
+		<button
 			id="toggle_download_tab"
-			ref="toggler"
-			class="m-1 text-2xl cursor-pointer material-icons"
-			:class="{ 'ml-1': !isExpanded, 'ml-5': isExpanded }"
+			:aria-expanded="isExpanded ? 'true' : 'false'"
+			aria-controls="download_panel"
+			:aria-label="$t('globals.toggle_download_tab_hint')"
 			:title="$t('globals.toggle_download_tab_hint')"
 			@click.prevent="toggleDownloadTab"
-		></i>
-
-		<!-- Queue buttons -->
-		<div
-			class="absolute top-0 right-0 transition-all duration-200 ease-in-out"
-			:class="{ 'opacity-0 invisible': !isExpanded, 'opacity-100 visible': isExpanded }"
 		>
-			<i
-				v-if="clientMode"
-				class="m-1 text-2xl cursor-pointer material-icons"
-				:title="$t('globals.open_downloads_folder')"
-				@click="openDownloadsFolder"
-			>
-				folder_open
-			</i>
-			<i class="m-1 text-2xl cursor-pointer material-icons" :title="$t('globals.clean_queue_hint')" @click="cleanQueue">
-				clear_all
-			</i>
-			<i
-				class="m-1 text-2xl cursor-pointer material-icons"
-				:title="$t('globals.cancel_queue_hint')"
-				@click="cancelQueue"
-			>
-				delete_sweep
-			</i>
-		</div>
+			<i class="material-icons">{{ isExpanded ? 'chevron_right' : 'chevron_left' }}</i>
+			<span v-if="activeCount && !isExpanded" class="queue-count">{{ activeCount }}</span>
+		</button>
 
-		<div v-show="isExpanded" id="download_list" ref="list" class="w-full pr-2" :class="{ slim: isSlim }">
-			<QueueItem
-				v-for="item in queueList"
-				:key="item.uuid"
-				:queue-item="item"
-				:show-tags="showTags"
-				@show-errors="showErrorsTab"
-				@remove-item="onRemoveItem"
-				@retry-download="onRetryDownload"
-			/>
+		<div id="download_panel">
+			<!-- Drag handler -->
+			<div class="queue-resize" @mousedown.prevent="startDrag"></div>
+
+			<header class="queue-header">
+				<h2>{{ $t('downloads').capitalize() }}</h2>
+				<button v-if="clientMode" class="btn" :title="$t('globals.open_downloads_folder')" @click="openDownloadsFolder">
+					<i class="material-icons">folder_open</i>{{ $t('queue.openFolder') }}
+				</button>
+			</header>
+
+			<div v-if="isEmpty" class="queue-empty">
+				<div class="queue-empty__bars" aria-hidden="true"><span v-for="n in 5" :key="n"></span></div>
+				<h2>{{ $t('queue.nothingToDo') }}</h2>
+				<p>{{ $t('queue.hint') }}</p>
+			</div>
+
+			<template v-else>
+				<p v-if="!activeCount" class="queue-idle">{{ $t('queue.nothingToDo') }}</p>
+				<div id="download_list" ref="list" :class="{ slim: isSlim }">
+					<QueueItem
+						v-for="item in queueList"
+						:key="item.uuid"
+						:queue-item="item"
+						:show-tags="showTags"
+						@show-errors="showErrorsTab"
+						@remove-item="onRemoveItem"
+						@retry-download="onRetryDownload"
+					/>
+				</div>
+				<footer class="queue-footer">
+					<button id="clean_queue" class="btn" @click="cleanQueue">{{ $t('globals.clean_queue_hint') }}</button>
+					<button id="cancel_queue" class="btn" @click="cancelQueue">{{ $t('globals.cancel_queue_hint') }}</button>
+				</footer>
+			</template>
 		</div>
 	</section>
 </template>
@@ -72,8 +59,9 @@ import QueueItem from '@/components/downloads/QueueItem.vue'
 import { socket } from '@/utils/socket'
 import { toast } from '@/utils/toasts'
 import { fetchData, postToServer } from '@/utils/api'
+import EventBus from '@/utils/EventBus'
 
-const tabMinWidth = 250
+const tabMinWidth = 300
 const tabMaxWidth = 500
 
 export default {
@@ -82,11 +70,12 @@ export default {
 	},
 	data() {
 		return {
-			cachedTabWidth: parseInt(localStorage.getItem('downloadTabWidth')) || 300,
+			cachedTabWidth: Math.max(parseInt(localStorage.getItem('downloadTabWidth')) || 360, tabMinWidth),
 			queue: [],
 			queueList: {},
 			queueComplete: [],
-			isExpanded: localStorage.getItem('downloadTabOpen') === 'true'
+			// Always starts closed. It opens when something is added, and stays open until you close it.
+			isExpanded: false
 		}
 	},
 	computed: {
@@ -95,6 +84,12 @@ export default {
 			isSlim: 'getSlimDownloads',
 			showTags: 'getShowBitrateTags'
 		}),
+		isEmpty() {
+			return Object.keys(this.queueList).length === 0
+		},
+		activeCount() {
+			return Object.values(this.queueList).filter(el => el.status !== 'download finished').length
+		},
 		finishedWithoutErrors() {
 			const isCompletedWithoutErrors = el => (el.status || '') === 'download finished' && el.errors.length === 0
 
@@ -109,10 +104,18 @@ export default {
 		}
 
 		document.addEventListener('keyup', checkIfToggleBar)
+		EventBus.$on('downloads:open', this.openDownloadTab)
 
 		this.$on('hook:destroyed', () => {
 			document.removeEventListener('keyup', checkIfToggleBar)
+			EventBus.$off('downloads:open', this.openDownloadTab)
 		})
+	},
+	watch: {
+		isExpanded(isExpanded) {
+			// The page makes room for it (App.vue)
+			document.documentElement.classList.toggle('queue-open', isExpanded)
+		}
 	},
 	mounted() {
 		socket.on('startDownload', this.startDownload)
@@ -132,14 +135,7 @@ export default {
 			})
 			.catch(console.error)
 
-		// Check if download tab has slim entries
-		if (localStorage.getItem('slimDownloads') === 'true') {
-			this.$refs.list.classList.add('slim')
-		}
-
-		if (this.isExpanded) {
-			this.setTabWidth(this.cachedTabWidth)
-		}
+		this.setTabWidth(this.cachedTabWidth)
 
 		document.addEventListener('mouseup', () => {
 			document.removeEventListener('mousemove', this.handleDrag)
@@ -159,13 +155,7 @@ export default {
 			postToServer('retryDownload', {uuid})
 		},
 		setTabWidth(newWidth) {
-			if (undefined === newWidth) {
-				this.$refs.container.style.width = ''
-				this.$refs.list.style.width = ''
-			} else {
-				this.$refs.container.style.width = newWidth + 'px'
-				this.$refs.list.style.width = newWidth + 'px'
-			}
+			document.documentElement.style.setProperty('--queue-width', newWidth + 'px')
 		},
 		initQueue(data) {
 			const {
@@ -319,18 +309,10 @@ export default {
 			this.queueComplete = []
 		},
 		toggleDownloadTab() {
-			this.setTabWidth()
-
-			this.$refs.container.style.transition = 'all 250ms ease-in-out'
-
-			// Toggle returns a Boolean based on the action it performed
 			this.isExpanded = !this.isExpanded
-
-			if (this.isExpanded) {
-				this.setTabWidth(this.cachedTabWidth)
-			}
-
-			localStorage.setItem('downloadTabOpen', this.isExpanded)
+		},
+		openDownloadTab() {
+			this.isExpanded = true
 		},
 		cleanQueue() {
 			socket.emit('removeFinishedDownloads')
@@ -397,45 +379,153 @@ export default {
 </script>
 
 <style scoped>
-#toggle_download_tab {
-	width: 25px;
-	height: 25px;
+#download_tab_container {
+	position: fixed;
+	z-index: 20;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: var(--queue-width);
+	max-width: calc(100vw - 100px);
+	transition: transform 180ms ease-out;
 }
-#toggle_download_tab::before {
-	font-family: 'Material Icons';
-	font-style: normal;
-	font-weight: 400;
-	content: 'chevron_right';
+#download_tab_container.tab-hidden {
+	transform: translateX(100%);
 }
 
-#download_tab_container.tab-hidden
-#toggle_download_tab::before {
-	content: 'chevron_left';
+#download_panel {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+	padding: 20px 18px;
+	border-left: 1px solid var(--line);
+	background: var(--panel);
+	box-shadow: -14px 0 34px rgba(0, 0, 0, 0.25);
 }
-#download_tab_container.tab-hidden::after {
-	content: attr(data-label);
+/* Closed, it's out of reach for the keyboard too */
+.tab-hidden #download_panel {
+	box-shadow: none;
+	transition: visibility 0s 180ms;
+	visibility: hidden;
+}
+
+#toggle_download_tab {
+	position: absolute;
+	top: calc(50% - 52px);
+	right: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 34px;
+	height: 104px;
+	border: 1px solid var(--line);
+	border-right: 0;
+	border-radius: 14px 0 0 14px;
+	background: var(--panel-2);
+	color: var(--ink);
+	cursor: pointer;
+}
+#toggle_download_tab:hover {
+	background: var(--panel-3);
+}
+.queue-count {
+	min-width: 22px;
+	padding: 1px 5px;
+	border-radius: 99px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font: 700 12px/1.5 var(--font-body);
+}
+
+.queue-resize {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 6px;
+	cursor: ew-resize;
+}
+.queue-resize:hover {
+	background: var(--line);
+}
+
+.queue-header {
 	display: flex;
 	align-items: center;
-	text-transform: capitalize;
-	writing-mode: vertical-rl;
-	line-height: 2rem;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 38px;
+}
+.queue-idle {
+	color: var(--ink-soft);
+}
+
+.queue-empty {
+	display: grid;
+	gap: 8px;
+	margin: auto;
+	padding-bottom: 60px;
+	color: var(--ink-soft);
+	text-align: center;
+	justify-items: center;
+}
+.queue-empty h2 {
+	color: var(--ink);
+	font-size: 24px;
+}
+.queue-empty__bars {
+	display: flex;
+	align-items: flex-end;
+	gap: 6px;
+	height: 66px;
+	margin-bottom: 10px;
+}
+.queue-empty__bars span {
+	width: 12px;
+	border-radius: 4px;
+}
+.queue-empty__bars span:nth-child(1) {
+	height: 26px;
+	background: #e0588f;
+}
+.queue-empty__bars span:nth-child(2) {
+	height: 44px;
+	background: #e38a5b;
+}
+.queue-empty__bars span:nth-child(3) {
+	height: 62px;
+	background: #e0b94f;
+}
+.queue-empty__bars span:nth-child(4) {
+	height: 38px;
+	background: #63bf8f;
+}
+.queue-empty__bars span:nth-child(5) {
+	height: 20px;
+	background: #5aaed0;
 }
 
 #download_list {
-	height: calc(100% - 32px);
-	padding-left: 28px;
-	overflow-y: scroll;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+	margin-right: -10px;
+	padding-right: 10px;
+	overflow-y: auto;
 }
-#download_list::-webkit-scrollbar {
-	width: 10px;
+
+.queue-footer {
+	display: flex;
+	gap: 10px;
 }
-#download_list::-webkit-scrollbar-track {
-	background: var(--panels-background);
-}
-#download_list::-webkit-scrollbar-thumb {
-	background: var(--panels-scroll);
-	border-radius: 4px;
-	width: 6px;
-	padding: 0px 2px;
+.queue-footer .btn {
+	flex: 1;
+	min-width: 0;
+	padding: 0 10px;
 }
 </style>

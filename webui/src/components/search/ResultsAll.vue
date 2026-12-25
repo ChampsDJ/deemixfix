@@ -6,23 +6,14 @@
 		</div>
 
 		<template v-else>
-			<section
-				v-for="section in viewInfo.ORDER"
-				:key="section"
-				class="float-none py-5 border-t border-grayscale-500 first:border-t-0"
-			>
+			<section v-for="section in viewInfo.ORDER" :key="section">
 				<template v-if="checkSectionResults(section)">
-					<h2
-						class="mb-6 capitalize"
-						:class="{
-							'text-4xl text-center': section === 'TOP_RESULT',
-							'inline-block cursor-pointer text-3xl hover:text-primary transition-colors duration-200 ease-in-out':
-								section !== 'TOP_RESULT'
-						}"
-						@click="$emit('change-search-tab', section)"
-					>
-						{{ $tc(`globals.listTabs.${section.toLowerCase()}`, 2) }}
-					</h2>
+					<div class="section-head">
+						<h2 class="capitalize">{{ $tc(`globals.listTabs.${section.toLowerCase()}`, 2) }}</h2>
+						<button v-if="section !== 'TOP_RESULT'" class="link-button" @click="$emit('change-search-tab', section)">
+							{{ $t('globals.seeAll') }}
+						</button>
+					</div>
 
 					<TopResult
 						v-if="section === 'TOP_RESULT'"
@@ -32,6 +23,7 @@
 
 					<ResultsTracks
 						v-else-if="section === 'TRACK'"
+						class="panel"
 						:view-info="standardizeData(viewInfo.TRACK, formatSingleTrack)"
 						@add-to-queue="$emit('add-to-queue', $event)"
 					/>

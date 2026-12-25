@@ -8,7 +8,7 @@
 				<h1 class="text-center">{{ $t('search.noResultsPlaylist') }}</h1>
 			</div>
 			<div v-else class="release-grid">
-				<div v-for="playlist in viewInfo.data.slice(0, itemsToShow)" :key="playlist.playlistID" class="w-40 release">
+				<div v-for="playlist in viewInfo.data.slice(0, itemsToShow)" :key="playlist.playlistID" class="release">
 					<router-link custom v-slot="{ navigate }" class="cursor-pointer" :to="{ name: 'Playlist', params: { id: playlist.playlistID } }">
 						<div @click="navigate" @keypress.enter="navigate" role="link">
 							<CoverContainer
@@ -18,9 +18,9 @@
 								@click.stop="$emit('add-to-queue', $event)"
 							/>
 
-							<span class="primary-text">
+							<p class="primary-text">
 								{{ playlist.playlistTitle }}
-							</span>
+							</p>
 						</div>
 					</router-link>
 

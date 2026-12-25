@@ -4,7 +4,7 @@
 			<slot name="title">Setting</slot>
 		</summary>
 
-		<div class="ml-10 mb-5">
+		<div class="accordion-body">
 			<slot name="default"></slot>
 		</div>
 	</details>
@@ -20,15 +20,3 @@ export default {
 	}
 }
 </script>
-
-<style>
-/* hide marker on summary */
-details>summary {
-	list-style: none;
-
-	/* WebKit browsers */
-	&::-webkit-details-marker {
-		display: none;
-	}
-}
-</style>

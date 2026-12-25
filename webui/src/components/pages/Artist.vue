@@ -1,17 +1,19 @@
 <template>
-	<div class="relative fixed-footer image-header">
-		<header class="flex items-center" :style="headerStyle">
-			<h1 class="m-0">{{ artistName }}</h1>
-
-			<div
-				class="grid w-16 h-16 ml-auto rounded-full cursor-pointer bg-primary text-grayscale-870 place-items-center"
+	<div class="fixed-footer">
+		<header class="release-header">
+			<img v-if="artistPicture" class="release-header__cover release-header__cover--round" :src="artistPicture" alt="" />
+			<div class="release-header__text">
+				<h1>{{ artistName }}</h1>
+			</div>
+			<button
+				class="fab fab--big"
 				aria-label="download"
-				role="button"
+				:title="$t('globals.download_hint')"
 				:data-cm-link="downloadLink"
 				@click.stop="sendAddToQueue(downloadLink)"
 			>
-				<i class="text-4xl material-icons" :title="$t('globals.download_hint')">get_app</i>
-			</div>
+				<i class="material-icons">file_download</i>
+			</button>
 		</header>
 
 		<BaseTabs>
@@ -51,15 +53,15 @@
 					<router-link
 						custom
 						v-slot="{ navigate }"
-						class="flex items-center clickable"
+						class="clickable"
 						:data-cm-link="release.releaseLink"
 						:to="{ name: 'Album', params: { id: release.releaseID } }"
 					>
-						<td @click="navigate" @keypress.enter="navigate" role="link">
-							<img class="mr-4 rounded coverart" :src="release.releaseCover" style="width: 56px; height: 56px" />
-							<i v-if="release.isReleaseExplicit" class="material-icons title-icon title-icon--explicit">explicit</i>
+						<td class="release-cell" @click="navigate" @keypress.enter="navigate" role="link">
+							<img class="coverart" loading="lazy" decoding="async" :src="release.releaseCover" />
 							<div>
-								<span class="flex hover:text-primary">
+								<span class="release-title">
+									<i v-if="release.isReleaseExplicit" class="material-icons title-icon title-icon--explicit">explicit</i>
 									{{ release.releaseTitle }}
 									<i
 										v-if="checkNewRelease(release.releaseDate)"
@@ -68,32 +70,32 @@
 										fiber_new
 									</i>
 								</span>
-								<span v-show="currentTab === 'all'" class="block text-xs opacity-50 uppercase-first-letter">
+								<span v-show="currentTab === 'all'" class="block secondary-text uppercase-first-letter">
 									{{ $tc(`globals.listTabs.${release.releaseType}`) }}
 								</span>
 							</div>
 						</td>
 					</router-link>
-					<td class="w-32 text-center xl:w-40">{{ release.releaseDate }}</td>
-					<td class="w-20 text-center xl:w-32">{{ release.releaseTracksNumber }}</td>
+					<td class="table__cell--small">{{ release.releaseDate }}</td>
+					<td class="table__cell--small">{{ release.releaseTracksNumber }}</td>
 					<td
 						:data-cm-link="release.releaseLink"
-						class="w-8 cursor-pointer"
+						class="cursor-pointer table__cell--action"
 						@click.stop="sendAddToQueue(release.releaseLink)"
 					>
-						<i class="material-icons hover:text-primary" :title="$t('globals.download_hint')">file_download</i>
+						<i class="material-icons row-download" :title="$t('globals.download_hint')">file_download</i>
 					</td>
 				</tr>
 			</tbody>
 		</table>
-		<footer class="bg-background-main">
+		<footer>
 			<div style="flex-grow: 1;">
-				<button :data-link="downloadLink+'/discography'" class="btn btn-flat" @click.stop="sendAddToQueue(downloadLink)">
+				<button :data-link="downloadLink+'/discography'" class="btn" @click.stop="sendAddToQueue(downloadLink)">
 					{{ `${$t('globals.download', { thing: $t('globals.listTabs.discography') })}` }}
 				</button>
 			</div>
-			<button :data-link="downloadLink+'/'+currentTab" class="flex items-center btn btn-primary" @click.stop="sendAddToQueue(downloadLink+'/'+currentTab)">
-				{{ `${$t('globals.download', { thing: $tc(`globals.listTabs.${currentTab}`, 2) })}` }}<i class="ml-2 material-icons">file_download</i>
+			<button :data-link="downloadLink+'/'+currentTab" class="btn btn-primary" @click.stop="sendAddToQueue(downloadLink+'/'+currentTab)">
+				{{ `${$t('globals.download', { thing: $tc(`globals.listTabs.${currentTab}`, 2) })}` }}<i class="material-icons">file_download</i>
 			</button>
 		</footer>
 	</div>
@@ -167,9 +169,6 @@ export default defineComponent({
 		return {
 			...toRefs(state),
 			downloadLink: computed(() => `https://www.deezer.com/artist/${unref(artistID)}`),
-			headerStyle: computed(() => ({
-				backgroundImage: `linear-gradient(to bottom, transparent 0%, var(--main-background) 100%), url(${state.artistPicture})`
-			})),
 			sortedData,
 			sendAddToQueue,
 			checkNewRelease
@@ -201,3 +200,19 @@ export default defineComponent({
 	}
 })
 </script>
+
+<style scoped>
+.release-cell {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.release-cell img {
+	flex: none;
+}
+.release-title {
+	display: flex;
+	align-items: center;
+	font-weight: 600;
+}
+</style>

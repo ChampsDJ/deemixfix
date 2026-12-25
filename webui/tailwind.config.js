@@ -36,7 +36,7 @@ module.exports = {
           900: 'hsl(0, 0%, 90%)',
           930: 'hsl(0, 0%, 93%)' // Remove maybe
         },
-        primary: 'hsl(272, 100%, 61%)',
+        primary: 'var(--link)',
         background: {
           main: 'var(--main-background)',
           secondary: 'var(--secondary-background)'
@@ -47,7 +47,7 @@ module.exports = {
         }
       },
       fontFamily: {
-        sans: ['Open Sans', ...defaultTheme.fontFamily.sans]
+        sans: ['Segoe UI Variable Text', 'Segoe UI', ...defaultTheme.fontFamily.sans]
       }
     }
   },

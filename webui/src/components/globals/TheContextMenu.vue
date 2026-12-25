@@ -4,7 +4,7 @@
 			v-for="option of sortedOptions"
 			v-show="option.show"
 			:key="option.label"
-			class="btn menu-option"
+			class="menu-option"
 			@click.prevent="option.action"
 		>
 			<span class="menu-option__text">{{ option.label }}</span>
@@ -246,63 +246,35 @@ export default {
 <style scoped>
 .context-menu {
 	position: absolute;
+	z-index: 10000;
 	top: 0;
 	left: 0;
-	min-width: 100px;
-	border-radius: 7px;
-	background: var(--secondary-background);
-	box-shadow: 4px 10px 18px 0px hsla(0, 0%, 0%, 0.15);
-	overflow: hidden;
-	z-index: 10000;
+	min-width: 200px;
+	padding: 6px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--panel-2);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
 .menu-option {
-	display: flex;
-	align-items: center;
+	display: block;
 	width: 100%;
-	height: 40px;
-	padding-left: 10px;
-	padding-right: 10px;
-	color: var(--foreground);
+	padding: 8px 12px;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: var(--ink);
+	font: 14.5px/1.3 var(--font-body);
+	text-align: left;
 	cursor: pointer;
 }
-.menu-option:hover {
-	background: var(--table-highlight);
-	filter: brightness(150%);
+.menu-option:hover,
+.menu-option:focus-visible {
+	background: var(--panel-3);
+	outline: none;
 }
 .menu-option__text {
 	text-transform: capitalize;
-}
-
-/* Resetting buttons only for this component (because the style is scoped) */
-button {
-	color: var(--primary-text);
-	color: unset;
-	background-color: var(--primary-color);
-	background-color: unset;
-	min-width: unset;
-	position: unset;
-	border: unset;
-	border-radius: unset;
-	font-family: unset;
-	font-weight: unset;
-	font-size: unset;
-	padding: unset;
-	margin-right: unset;
-	height: unset;
-	text-transform: unset;
-	cursor: unset;
-	transition: unset;
-}
-button:focus {
-	outline: none;
-}
-button:active {
-	background-color: unset;
-	transform: unset;
-}
-button:hover {
-	background: unset;
-	border: unset;
 }
 </style>

@@ -9,10 +9,16 @@
 			name="viewport"
 		/>
 		<style>
-			body {
-				background: hsl(240, 10%, 8%);
-				color: hsl(0, 0%, 93%);
-			}
+			/* Shown until the styles are loaded: each theme's background */
+			body { color: #808080; }
+			[data-theme="dark"] body { background: #17181c; }
+			[data-theme="light"] body { background: #eef0f3; }
+			[data-theme="ocean"] body { background: #101c26; }
+			[data-theme="forest"] body { background: #141c17; }
+			[data-theme="cocoa"] body { background: #1e1815; }
+			[data-theme="berry"] body { background: #1e161d; }
+			[data-theme="sky"] body { background: #e3edf5; }
+			[data-theme="peach"] body { background: #f7eae2; }
 			#missingBundle {
 				position: absolute;
 				top: 50%;
@@ -24,16 +30,19 @@
 				text-align: center;
 				font-size: 1.2em;
 				font-family: sans-serif;
-				background-color: hsl(240, 12%, 16%);
+				border: 1px solid #808080;
 				border-radius: 10px;
 				display: none;
 			}
 		</style>
 		<script>location.base = "<%= locationBase %>"</script>
 		<script>
-			if (localStorage.getItem('selectedTheme')) {
-				document.documentElement.setAttribute('data-theme', localStorage.getItem('selectedTheme'))
-			}
+			(function () {
+				var themes = ['dark', 'light', 'ocean', 'forest', 'cocoa', 'berry', 'sky', 'peach']
+				var stored = localStorage.getItem('selectedTheme')
+				if (stored === 'purple') stored = 'berry' // the old purple theme
+				document.documentElement.setAttribute('data-theme', themes.indexOf(stored) < 0 ? 'dark' : stored)
+			})()
 		</script>
 	</head>
 

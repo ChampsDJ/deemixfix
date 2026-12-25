@@ -3,11 +3,11 @@ import Vue from 'vue'
 import '@/plugins/composition-api'
 
 import '@/styles/vendor/material-icons.css'
-import '@/styles/vendor/OpenSans.css'
 
 import '@/styles/css/tailwind.css'
 
 import '@/styles/css/normalize.css'
+import '@/styles/css/themes.css'
 import '@/styles/css/base.css'
 import '@/styles/css/components.css'
 import '@/styles/css/helpers.css'

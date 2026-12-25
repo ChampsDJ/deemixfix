@@ -1,111 +1,140 @@
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('fonts/BricolageGrotesque.woff2') format('woff2');
+	font-weight: 200 800;
+	font-display: swap;
+}
+
 :root {
 	font-size: 16px;
+	--font-title: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+	--font-body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+	--radius: 14px;
+	--sidebar-width: 88px;
+	--queue-width: 360px;
 
-	--main-scroll: theme('colors.grayscale.300');
-	--panels-scroll: hsl(180, 2%, 17%);
-	--toast-background: hsla(240, 12%, 16%, 0.85);
-	--toast-secondary: hsla(240, 12%, 16%, 0.15);
-	--toast-text: hsla(0, 0%, 100%, 0.85);
-
-	--primary-color: #b560ff;
-	/* will remove variable */
-	--primary-text: theme('colors.grayscale.870');
-	/* will remove variable */
-	--secondary-color: hsl(46, 100%, 57%);
-	/* will remove variable */
+	/* Older names, still used by a few components */
+	--main-background: var(--bg);
+	--secondary-background: var(--panel);
+	--foreground: var(--ink);
+	--panels-background: var(--panel);
+	--table-highlight: var(--panel-2);
+	--primary-color: var(--accent);
+	--primary-text: var(--on-accent);
 }
 
-:root[data-theme='light'] {
-	--main-background: theme('colors.white');
-	--secondary-background: theme('colors.grayscale.930');
-	--foreground: theme('colors.grayscale.200');
-	--panels-background: hsl(216, 4%, 78%);
-
-	--table-bg: theme('colors.white');
-	--table-zebra: theme('colors.grayscale.900');
-	--table-highlight: theme('colors.grayscale.840');
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font: 15px/1.45 var(--font-body);
 }
 
-:root[data-theme='dark'] {
-	--main-background: hsl(240, 10%, 8%);
-	--secondary-background: hsl(260, 19%, 6%);
-	/* e.g. search bar bg */
-	--foreground: theme('colors.grayscale.930');
-	/* primary text + icons in main + search */
-	--panels-background: hsl(240, 15%, 12%);
-	/* panel left + right bg */
-
-	--table-bg: hsl(240, 10%, 8%);
-	/* e.g. results table bg 1st row */
-	--table-zebra: hsl(240, 15%, 11%);
-	/* e.g. results table bg 2nd alternate */
-	--table-highlight: hsl(240, 10%, 22%);
-	/* e.g. hover bg color on table selection */
+h1,
+h2,
+h3 {
+	font-family: var(--font-title);
+	line-height: 1.2;
+}
+h1 {
+	font-size: 30px;
+}
+h2 {
+	font-size: 20px;
+}
+h3 {
+	font-size: 17px;
 }
 
-:root[data-theme='purple'] {
-	--main-background: hsl(261, 74%, 6%);
-	--secondary-background: hsl(257, 61%, 10%);
-	--foreground: theme('colors.grayscale.930');
-	--panels-background: hsl(257, 70%, 9%);
-
-	--table-bg: hsl(261, 74%, 6%);
-	--table-zebra: hsl(257, 61%, 10%);
-	--table-highlight: hsl(257, 66%, 27%);
+a {
+	color: var(--link);
 }
 
-@layer base {
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='range']:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
 
-	input[type='text'],
-	input[type='password'],
-	input[type='number'],
-	select {
-		border-radius: 4px;
-		background-color: var(--secondary-background);
-		padding: 0 1rem;
-		width: 100%;
-		min-height: 3rem;
-		line-height: 3rem;
-		color: var(--foreground);
-	}
+* {
+	scrollbar-color: var(--line) transparent;
+}
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+::-webkit-scrollbar-thumb {
+	background: var(--line);
+	border-radius: 5px;
+}
 
-	input[type='text'],
-	input[type='password'],
-	input[type='number'] {
-		padding: 0 16px;
-	}
+input[type='text'],
+input[type='password'],
+input[type='number'],
+select {
+	width: 100%;
+	height: 42px;
+	padding: 0 12px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background-color: var(--panel-2);
+	color: var(--ink);
+	font: inherit;
+}
+input[type='text']:hover,
+input[type='password']:hover,
+input[type='number']:hover,
+select:hover {
+	border-color: var(--ink-faint);
+}
+input[type='text']:focus,
+input[type='password']:focus,
+input[type='number']:focus,
+select:focus {
+	outline: 2px solid var(--link);
+	outline-offset: -1px;
+}
+select {
+	padding-right: 36px;
+	background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-soft) 50%);
+	background-repeat: no-repeat;
+	background-size: 6px 6px;
+	background-position: right 19px center, right 13px center;
+	cursor: pointer;
+}
+select option {
+	background: var(--panel);
+	color: var(--ink);
+}
 
-	input[type='checkbox'] {
-		display: inline-block;
-		position: relative;
-		opacity: 0.5;
-		margin: 3px;
-		border: 2px solid gray;
-		border-radius: 2px;
-		background-color: none;
-		padding: 7px;
-	}
+input[type='checkbox'] {
+	flex: none;
+	width: 19px;
+	height: 19px;
+	margin: 0;
+	border: 1px solid var(--ink-faint);
+	border-radius: 5px;
+	background: var(--panel-2) center / 17px no-repeat;
+	cursor: pointer;
+}
+input[type='checkbox']:checked {
+	border-color: transparent;
+	background-color: var(--accent);
+	background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cpath fill='%23ffffff' d='M 10,17 5,12 6.41,10.59 10,14.17 17.59,6.58 19,8 Z'/%3E%3C/svg%3E");
+}
+input[type='range'] {
+	width: 100%;
+	accent-color: var(--accent);
+}
 
-	input[type='checkbox']:checked {
-		opacity: 1;
-		border-width: 0;
-		background-color: var(--primary-color);
-		background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='18' viewBox='3 3 18 18' width='18'%3E%3Cpath fill='%23ffffff' d='M 10,17 5,12 6.41,10.59 10,14.17 17.59,6.58 19,8 Z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-		background-position: center center;
-		padding: 9px;
-		color: var(--primary-text);
-	}
-
-	select {
-		background-clip: border-box;
-		background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' viewBox='0 0 24 24' width='24'%3E%3Cpath style='fill:gray;fill-opacity:0.5' d='M7 10l5 5 5-5z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-		background-position: calc(100% - 8px) center;
-		background-repeat: no-repeat;
-		background-size: 24px;
-		padding-right: 40px;
-	}
-
-	a {
-		color: #b560ff;
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 1ms !important;
+		transition: none !important;
 	}
 }

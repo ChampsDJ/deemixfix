@@ -7,6 +7,8 @@ const en = {
     by: 'by {artist}',
     in: 'in {album}',
     download_hint: 'Download',
+    seeAll: 'See all',
+    close: 'Close',
     play_hint: 'Play',
     toggle_download_tab_hint: 'Expand/Collapse',
     clean_queue_hint: 'Clear Finished',
@@ -193,6 +195,17 @@ const en = {
   },
   searchbar: 'Search anything you want (or just paste a link)',
   downloads: 'downloads',
+  queue: {
+    nothingToDo: 'Nothing to do!',
+    hint: 'Paste a link or press a download button.',
+    openFolder: 'Open folder',
+    failed: '{n} failed',
+    converting: 'Converting {n}%',
+    done: 'Done',
+    waiting: 'Waiting',
+    retry: 'Try again',
+    cancel: 'Cancel'
+  },
   toasts: {
     restoringQueue: 'Restoring download queue...',
     queueRestored: 'Download queue restored!',
@@ -281,6 +294,9 @@ const en = {
     },
     appearance: {
       title: 'Appearance',
+      colors: 'Colors',
+      colorsHint: 'Changes right away.',
+      layout: 'Layout',
       slimDownloadTab: 'Slim download tab',
       slimSidebar: 'Slim Sidebar',
       searchButton: 'Show search button',
@@ -366,6 +382,8 @@ const en = {
       coverDescriptionUTF8: 'Save cover description using UTF8 (iTunes Cover Fix)'
     },
     tags: {
+      nav: 'Tags',
+      artistsAndDates: 'Artists and dates',
       head: 'Which tags to save',
       title: 'Title',
       artist: 'Artist',

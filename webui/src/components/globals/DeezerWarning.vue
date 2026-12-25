@@ -20,9 +20,9 @@
 }
 .warning {
 	padding: 8px 12px;
-	margin: -10px 10px 0px;
+	margin: 12px 48px 0 28px;
 	display: flex;
-	border-radius: 8px;
+	border-radius: 12px;
 	align-items: center;
 }
 .warning i {

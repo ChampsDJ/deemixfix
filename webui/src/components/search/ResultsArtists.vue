@@ -9,7 +9,7 @@
 			</div>
 
 			<div v-else class="release-grid">
-				<div v-for="release in viewInfo.data.slice(0, itemsToShow)" :key="release.artistID" class="w-40 release">
+				<div v-for="release in viewInfo.data.slice(0, itemsToShow)" :key="release.artistID" class="release">
 					<router-link custom v-slot="{ navigate }" class="cursor-pointer" :to="{ name: 'Artist', params: { id: release.artistID } }">
 						<div @click="navigate" @keypress.enter="navigate" role="link">
 							<CoverContainer
@@ -19,9 +19,9 @@
 								@click.stop="$emit('add-to-queue', $event)"
 							/>
 
-							<span class="primary-text">
+							<p class="primary-text">
 								{{ release.artistName }}
-							</span>
+							</p>
 						</div>
 					</router-link>
 

@@ -73,7 +73,7 @@ const actions = {
 
     // Moves all toast messages when the option changes
     Array.from(document.getElementsByClassName('toastify')).forEach(toast => {
-      toast.style.transform = `translate(${payload ? '3rem' : '14rem'}, 0)`
+      toast.style.transform = `translate(${payload ? '56px' : '88px'}, 0)`
     })
   },
   /**

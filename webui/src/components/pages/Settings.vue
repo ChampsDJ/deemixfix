@@ -1,738 +1,623 @@
 <template>
-	<div class="fixed-footer">
-		<h1 class="mb-8 text-5xl">{{ $t('settings.title') }}</h1>
+	<div class="settings">
+		<header class="settings-header">
+			<h1>{{ $t('settings.title') }}</h1>
+			<button class="btn" @click="resetToDefault">{{ $t('settings.reset') }}</button>
+			<button class="btn btn-primary" @click="saveSettings">{{ $t('settings.save') }}</button>
+		</header>
 
-		<BaseAccordion class="settings-group" :open="!isLoggedIn">
-			<template #title>
-				<h3 class="settings-group__header"><i class="material-icons">person</i>{{ $t('settings.login.title') }}</h3>
-			</template>
+		<div class="settings-body">
+			<nav class="settings-nav" :aria-label="$t('settings.title')">
+				<button
+					v-for="{ id, label } in sections"
+					:key="id"
+					:aria-current="section === id ? 'true' : null"
+					@click="section = id"
+				>
+					{{ $t(label) }}
+				</button>
+			</nav>
 
-			<div v-if="isLoggedIn" id="logged_in_info" ref="loggedInInfo">
-				<img id="settings_picture" ref="userpicture" :src="pictureHref" alt="Profile Picture"
-					class="w-32 h-32 rounded-full" />
-				<div class="user_info">
-					<i18n path="settings.login.loggedIn" tag="p">
-						<template #username>
-							<strong id="settings_username" ref="username">{{ user.name || 'not logged' }}</strong>
-						</template>
-					</i18n>
-					<p>{{ userLicense }} | {{ user.country }}</p>
+			<div class="settings-sections">
+				<section v-show="section === 'login'" :data-section="'login'">
+					<div class="panel">
+						<h2>{{ $t('settings.login.title') }}</h2>
+						<div v-if="isLoggedIn" id="logged_in_info" ref="loggedInInfo">
+							<img id="settings_picture" ref="userpicture" :src="pictureHref" alt="Profile Picture" />
+							<div class="user_info">
+								<i18n path="settings.login.loggedIn" tag="p">
+									<template #username>
+										<strong id="settings_username" ref="username">{{ user.name || 'not logged' }}</strong>
+									</template>
+								</i18n>
+								<p class="secondary-text">{{ userLicense }} | {{ user.country }}</p>
+							</div>
+							<button class="btn" @click="logout">{{ $t('settings.login.logout') }}</button>
+							<select v-if="accounts.length > 1" id="family_account" v-model="accountNum" @change="changeAccount">
+								<option v-for="(account, i) in accounts" :key="account.id || i" :value="i.toString()">
+									{{ account.name }}
+								</option>
+							</select>
+						</div>
 
-					<button class="btn btn-primary mt-3" @click="logout">
-						{{ $t('settings.login.logout') }}
-					</button>
-				</div>
-				<select v-if="accounts.length > 1" id="family_account" v-model="accountNum" @change="changeAccount">
-					<option v-for="(account, i) in accounts" :key="account" :value="i.toString()">
-						{{ account.name }}
-					</option>
-				</select>
-			</div>
-
-			<div v-else>
-				<div class="flex w-full">
-					<!-- 					<div class="grid card bg-base-300 rounded-box place-items-center">
-						<form ref="loginWithCredentialsForm" @submit.prevent="loginWithCredentials">
-							<label>
-								<span>{{ $t('settings.login.email') }}</span>
-								<input type="text" name="email" placeholder="email@example.com" class="mb-6" />
-							</label>
-							<label>
-								<span>{{ $t('settings.login.password') }}</span>
-								<input type="password" name="password" placeholder="●●●●●●●●" class="mb-6" />
-							</label>
-							<button class="btn btn-primary login-button" type="submit">{{ $t('settings.login.login') }}</button>
-						</form>
-					</div>
-					<div class="divider divider-horizontal">OR</div> -->
-					<div class="grid card bg-base-300 rounded-box place-items-center" style="width:100%">
-						<h3>{{ $t('settings.login.arl.title') }}</h3>
-						<div class="my-5 space-y-5" style="width:100%">
-							<div class="flex items-center">
-								<input id="login_input_arl" ref="loginInput" :value="arl" autocomplete="off" placeholder="ARL"
-									type="password" />
-								<button class="ml-2 btn btn-primary btn-only-icon" @click="copyARLtoClipboard">
+						<div v-else>
+							<p class="input-group-text">{{ $t('settings.login.arl.title') }}</p>
+							<div class="input-with-button">
+								<input id="login_input_arl" ref="loginInput" :value="arl" autocomplete="off" placeholder="ARL" type="password" />
+								<button class="btn btn-only-icon" aria-label="copy" @click="copyARLtoClipboard">
 									<i class="material-icons">assignment</i>
 								</button>
+								<button id="login_button" class="btn btn-primary" @click="loginButton">{{ $t('settings.login.arl.update') }}</button>
 							</div>
-
-							<router-link :to="{ name: 'ARL' }" class="block">
-								{{ $t('settings.login.arl.question') }}
-							</router-link>
-
-							<button class="btn btn-primary" style="width: 100%" @click="loginButton">
-								{{ $t('settings.login.arl.update') }}
+							<p class="settings-note">
+								<router-link :to="{ name: 'ARL' }">{{ $t('settings.login.arl.question') }}</router-link>
+							</p>
+						</div>
+					</div>
+				</section>
+				<section v-show="section === 'appearance'" :data-section="'appearance'">
+					<div class="panel">
+						<h2>{{ $t('settings.appearance.colors') }}</h2>
+						<p class="settings-note">{{ $t('settings.appearance.colorsHint') }}</p>
+						<div class="theme-picker" role="radiogroup" :aria-label="$t('settings.appearance.colors')">
+							<button
+								v-for="theme in THEMES"
+								:key="theme.id"
+								role="radio"
+								:aria-checked="currentTheme === theme.id ? 'true' : 'false'"
+								:data-pick="theme.id"
+								@click="currentTheme = theme.id"
+							>
+								<span class="theme-picker__tile" :data-theme="theme.id"><span><i></i><i></i><i></i></span></span>
+								{{ theme.name }}
 							</button>
 						</div>
 					</div>
-				</div>
-			</div>
-		</BaseAccordion>
-
-		<BaseAccordion class="settings-group">
-			<template #title>
-				<h3 class="settings-group__header">
-					<i class="material-icons">language</i>{{ $t('settings.language') }}
-				</h3>
-			</template>
-
-			<div class="languages">
-				<a v-for="(locale, idx) in locales" :key="locale"
-					class="languages__item flex items-center px-3 py-3 no-underline capitalize" :class="{
-						'active cursor-default font-bold bg-background-main text-white border-solid rounded-md': currentLocale === locale,
-						'text-foreground': currentLocale !== locale,
-						'odd': idx % 2 === 0,
-						'even': idx % 2 === 1,
-					}" href="#" tabindex="0" @click="currentLocale !== locale && changeLocale(locale)">
-					<span class="w-6 h-6 flex" v-html="flags[locale].flag" />
-
-					<span class="ml-3">
-						{{ `${flags[locale].eng} (${flags[locale].name})` }}
-					</span>
-				</a>
-			</div>
-		</BaseAccordion>
-
-		<BaseAccordion class="settings-group">
-			<template #title>
-				<h3 class="settings-group__header">
-					<i class="material-icons">get_app</i>{{ $t('settings.downloads.title') }}
-				</h3>
-			</template>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<i class="material-icons">folder</i>{{ $t('settings.downloadPath.title') }}
-					</h3>
-				</template>
-
-				<div class="flex items-center">
-					<input v-model="settings.downloadLocation" autocomplete="off" type="text" />
-					<button v-if="clientMode" class="ml-2 btn btn-primary btn-only-icon" @click="selectDownloadFolder">
-						<i class="material-icons">folder</i>
-					</button>
-				</div>
-			</BaseAccordion>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<i class="material-icons">create_new_folder</i>{{ $t('settings.folders.title') }}
-					</h3>
-				</template>
-
-				<div class="space-x-5 settings-container">
-					<div class="settings-container__third">
-						<label class="with-checkbox">
-							<input v-model="settings.createPlaylistFolder" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.folders.createPlaylistFolder') }}</span>
-						</label>
-						<div v-if="settings.createPlaylistFolder" class="input-group">
-							<p class="input-group-text">{{ $t('settings.folders.playlistNameTemplate') }}</p>
-							<input v-model="settings.playlistNameTemplate" type="text" />
+					<div class="panel">
+						<h2>{{ $t('settings.appearance.layout') }}</h2>
+						<div class="settings-grid">
+							<label class="with-checkbox">
+								<input v-model="modelSlimDownloads" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.appearance.slimDownloadTab') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="modelShowBitrateTags" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.appearance.bitrateTags') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="modelSlimSidebar" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.appearance.slimSidebar') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="modelShowSearchButton" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.appearance.searchButton') }}</span>
+							</label>
 						</div>
 					</div>
-					<div class="settings-container__third">
-						<label class="with-checkbox">
-							<input v-model="settings.createArtistFolder" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.folders.createArtistFolder') }}</span>
-						</label>
-
-						<div v-if="settings.createArtistFolder" class="input-group">
-							<p class="input-group-text">{{ $t('settings.folders.artistNameTemplate') }}</p>
-							<input v-model="settings.artistNameTemplate" type="text" />
+					<div class="panel">
+						<h2>{{ $t('settings.language') }}</h2>
+						<select id="language" :value="currentLocale" @change="changeLocale($event.target.value)">
+							<option v-for="locale in locales" :key="locale" :value="locale">
+								{{ `${flags[locale].eng} (${flags[locale].name})` }}
+							</option>
+						</select>
+					</div>
+				</section>
+				<section v-show="section === 'downloads'" :data-section="'downloads'">
+					<div class="panel">
+						<h2>{{ $t('settings.downloads.title') }}</h2>
+						<div class="settings-grid">
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.downloads.maxBitrate.title') }}</p>
+								<select v-model="settings.maxBitrate">
+								<option value="9" :disabled="!canDownload(9)">{{ $t('settings.downloads.maxBitrate.9') }}</option>
+								<option value="3" :disabled="!canDownload(3)">{{ $t('settings.downloads.maxBitrate.3') }}</option>
+								<option value="1" :disabled="!canDownload(1)">{{ $t('settings.downloads.maxBitrate.1') }}</option>
+								</select>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.downloads.overwriteFile.title') }}</p>
+								<select v-model="settings.overwriteFile">
+								<option value="y">{{ $t('settings.downloads.overwriteFile.y') }}</option>
+								<option value="n">{{ $t('settings.downloads.overwriteFile.n') }}</option>
+								<option value="e">{{ $t('settings.downloads.overwriteFile.e') }}</option>
+								<option value="b">{{ $t('settings.downloads.overwriteFile.b') }}</option>
+								<option value="t">{{ $t('settings.downloads.overwriteFile.t') }}</option>
+								<option value="l">{{ $t('settings.downloads.overwriteFile.l') }}</option>
+								</select>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.downloads.queueConcurrency') }}</p>
+								<input v-model.number="settings.queueConcurrency" min="1" type="number" />
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.executeCommand.title') }}</p>
+								<p class="secondary-text">{{ $t('settings.other.executeCommand.description') }}</p>
+								<p>{{ settings.executeCommand || $t('globals.empty').capitalize() }}</p>
+							</div>
+						</div>
+						<div class="settings-grid">
+							<label class="with-checkbox">
+								<input v-model="settings.fallbackBitrate" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.fallbackBitrate') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.fallbackSearch" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.fallbackSearch') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.fallbackISRC" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.fallbackISRC') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.logErrors" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.logErrors') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.logSearched" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.logSearched') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.feelingLucky" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.feelingLucky') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.syncedLyrics" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.syncedLyrics') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.createM3U8File" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.createM3U8File') }}</span>
+							</label>
+							<label v-if="clientMode" class="with-checkbox">
+								<input v-model="settings.clearQueueOnExit" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.downloads.clearQueueOnExit') }}</span>
+							</label>
+						</div>
+						<div class="input-group" v-if="settings.createM3U8File">
+							<p class="input-group-text">{{ $t('settings.downloads.playlistFilenameTemplate') }}</p>
+							<input v-model="settings.playlistFilenameTemplate" type="text" />
 						</div>
 					</div>
-					<div class="settings-container__third">
-						<label class="with-checkbox">
-							<input v-model="settings.createAlbumFolder" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.folders.createAlbumFolder') }}</span>
-						</label>
-
-						<div v-if="settings.createAlbumFolder" class="input-group">
-							<p class="input-group-text">{{ $t('settings.folders.albumNameTemplate') }}</p>
-							<input v-model="settings.albumNameTemplate" type="text" />
+				</section>
+				<section v-show="section === 'folders'" :data-section="'folders'">
+					<div class="panel">
+						<h2>{{ $t('settings.downloadPath.title') }}</h2>
+						<div class="input-with-button">
+							<input v-model="settings.downloadLocation" autocomplete="off" type="text" />
+							<button v-if="clientMode" class="btn btn-only-icon" aria-label="folder" @click="selectDownloadFolder">
+								<i class="material-icons">folder_open</i>
+							</button>
 						</div>
 					</div>
-				</div>
-
-				<label class="with-checkbox">
-					<input v-model="settings.createCDFolder" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.folders.createCDFolder') }}</span>
-				</label>
-
-				<label class="with-checkbox">
-					<input v-model="settings.createStructurePlaylist" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.folders.createStructurePlaylist') }}</span>
-				</label>
-
-				<label class="with-checkbox">
-					<input v-model="settings.createSingleFolder" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.folders.createSingleFolder') }}</span>
-				</label>
-			</BaseAccordion>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<i class="material-icons">font_download</i>{{ $t('settings.templates.title') }}
-					</h3>
-				</template>
-
-				<p>{{ $t('settings.templates.tracknameTemplate') }}</p>
-				<input v-model="settings.tracknameTemplate" type="text" />
-
-				<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
-					<template #title>
-						{{ $t('settings.templates.tracknameAvailableVariables') }}
-					</template>
-				</TemplateVariablesList>
-
-				<p>{{ $t('settings.templates.albumTracknameTemplate') }}</p>
-				<input v-model="settings.albumTracknameTemplate" type="text" />
-				<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
-					<template #title>
-						{{ $t('settings.templates.albumTracknameAvailableVariables') }}
-					</template>
-				</TemplateVariablesList>
-
-				<p>{{ $t('settings.templates.playlistTracknameTemplate') }}</p>
-				<input v-model="settings.playlistTracknameTemplate" type="text" />
-				<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
-					<template #title>
-						{{ $t('settings.templates.playlistTracknameAvailableVariables') }}
-					</template>
-				</TemplateVariablesList>
-			</BaseAccordion>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<i class="material-icons">title</i>{{ $t('settings.trackTitles.title') }}
-					</h3>
-				</template>
-
-				<div class="space-x-5 settings-container">
-					<div class="settings-container__third settings-container__third--only-checkbox">
-						<label class="with-checkbox">
-							<input v-model="settings.padTracks" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.trackTitles.padTracks') }}</span>
-						</label>
+					<div class="panel">
+						<h2>{{ $t('settings.folders.title') }}</h2>
+						<div class="settings-grid">
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.createPlaylistFolder" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.folders.createPlaylistFolder') }}</span>
+								</label>
+								<div class="input-group" v-if="settings.createPlaylistFolder">
+									<p class="input-group-text">{{ $t('settings.folders.playlistNameTemplate') }}</p>
+									<input v-model="settings.playlistNameTemplate" type="text" />
+								</div>
+							</div>
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.createArtistFolder" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.folders.createArtistFolder') }}</span>
+								</label>
+								<div class="input-group" v-if="settings.createArtistFolder">
+									<p class="input-group-text">{{ $t('settings.folders.artistNameTemplate') }}</p>
+									<input v-model="settings.artistNameTemplate" type="text" />
+								</div>
+							</div>
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.createAlbumFolder" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.folders.createAlbumFolder') }}</span>
+								</label>
+								<div class="input-group" v-if="settings.createAlbumFolder">
+									<p class="input-group-text">{{ $t('settings.folders.albumNameTemplate') }}</p>
+									<input v-model="settings.albumNameTemplate" type="text" />
+								</div>
+							</div>
+						</div>
+						<div class="settings-grid">
+							<label class="with-checkbox">
+								<input v-model="settings.createCDFolder" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.folders.createCDFolder') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.createStructurePlaylist" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.folders.createStructurePlaylist') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.createSingleFolder" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.folders.createSingleFolder') }}</span>
+							</label>
+						</div>
 					</div>
-					<div class="settings-container__third">
+				</section>
+				<section v-show="section === 'templates'" :data-section="'templates'">
+					<div class="panel">
+						<h2>{{ $t('settings.templates.title') }}</h2>
 						<div class="input-group">
-							<p class="input-group-text">{{ $t('settings.trackTitles.paddingSize') }}</p>
-							<input v-model="settings.paddingSize" max="10" type="number" />
+							<p class="input-group-text">{{ $t('settings.templates.tracknameTemplate') }}</p>
+							<input v-model="settings.tracknameTemplate" type="text" />
+							<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
+								<template #title>{{ $t('settings.templates.tracknameAvailableVariables') }}</template>
+							</TemplateVariablesList>
 						</div>
-					</div>
-					<div class="settings-container__third">
 						<div class="input-group">
-							<p class="input-group-text">{{ $t('settings.trackTitles.illegalCharacterReplacer') }}</p>
-							<input v-model="settings.illegalCharacterReplacer" type="text" />
+							<p class="input-group-text">{{ $t('settings.templates.albumTracknameTemplate') }}</p>
+							<input v-model="settings.albumTracknameTemplate" type="text" />
+							<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
+								<template #title>{{ $t('settings.templates.albumTracknameAvailableVariables') }}</template>
+							</TemplateVariablesList>
+						</div>
+						<div class="input-group">
+							<p class="input-group-text">{{ $t('settings.templates.playlistTracknameTemplate') }}</p>
+							<input v-model="settings.playlistTracknameTemplate" type="text" />
+							<TemplateVariablesList :template-variables="trackTemplateVariables" @variable-click="onTemplateVariableClick">
+								<template #title>{{ $t('settings.templates.playlistTracknameAvailableVariables') }}</template>
+							</TemplateVariablesList>
 						</div>
 					</div>
-				</div>
-			</BaseAccordion>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header"><i class="material-icons">album</i>{{ $t('settings.covers.title') }}</h3>
-				</template>
-
-				<label class="with-checkbox">
-					<input v-model="settings.saveArtwork" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.covers.saveArtwork') }}</span>
-				</label>
-
-				<div v-if="settings.saveArtwork" class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.coverImageTemplate') }}</p>
-					<input v-model="settings.coverImageTemplate" type="text" />
-				</div>
-
-				<label class="with-checkbox">
-					<input v-model="settings.saveArtworkArtist" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.covers.saveArtworkArtist') }}</span>
-				</label>
-
-				<div v-if="settings.saveArtworkArtist" class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.artistImageTemplate') }}</p>
-					<input v-model="settings.artistImageTemplate" type="text" />
-				</div>
-
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.localArtworkSize') }}</p>
-					<input v-model.number="settings.localArtworkSize" max="10000" min="100" step="100" type="number" />
-					<p v-if="settings.localArtworkSize > 1200" class="input-group-text" style="opacity: 0.75; color: #ffcc22">
-						⚠️ {{ $t('settings.covers.imageSizeWarning') }}
-					</p>
-				</div>
-
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.embeddedArtworkSize') }}</p>
-					<input v-model.number="settings.embeddedArtworkSize" max="10000" min="100" step="100" type="number" />
-					<p v-if="settings.embeddedArtworkSize > 1200" class="input-group-text" style="opacity: 0.75; color: #ffcc22">
-						⚠️ {{ $t('settings.covers.imageSizeWarning') }}
-					</p>
-				</div>
-
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.localArtworkFormat.title') }}</p>
-					<select v-model="settings.localArtworkFormat">
-						<option value="jpg">{{ $t('settings.covers.localArtworkFormat.jpg') }}</option>
-						<option value="png">{{ $t('settings.covers.localArtworkFormat.png') }}</option>
-						<option value="jpg,png">{{ $t('settings.covers.localArtworkFormat.both') }}</option>
-					</select>
-				</div>
-
-				<label class="with-checkbox">
-					<input v-model="settings.embeddedArtworkPNG" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.covers.embeddedArtworkPNG') }}</span>
-				</label>
-				<p v-if="settings.embeddedArtworkPNG" style="opacity: 0.75; color: #ffcc22">
-					⚠️ {{ $t('settings.covers.embeddedPNGWarning') }}
-				</p>
-
-				<label class="with-checkbox">
-					<input v-model="settings.tags.coverDescriptionUTF8" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.covers.coverDescriptionUTF8') }}</span>
-				</label>
-
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.covers.jpegImageQuality') }}</p>
-					<input v-model.number="settings.jpegImageQuality" max="100" min="1" type="number" />
-				</div>
-			</BaseAccordion>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<i class="material-icons" style="width: 1em; height: 1em">bookmarks</i>{{ $t('settings.tags.head') }}
-					</h3>
-				</template>
-
-				<div class="space-x-5 settings-container">
-					<div class="settings-container__half">
+					<div class="panel">
+						<h2>{{ $t('settings.trackTitles.title') }}</h2>
+						<div class="settings-grid">
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.trackTitles.paddingSize') }}</p>
+								<input v-model="settings.paddingSize" max="10" type="number" />
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.trackTitles.illegalCharacterReplacer') }}</p>
+								<input v-model="settings.illegalCharacterReplacer" type="text" />
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.titleCasing') }}</p>
+								<select v-model="settings.titleCasing">
+								<option value="nothing">{{ $t('settings.other.casing.nothing') }}</option>
+								<option value="lower">{{ $t('settings.other.casing.lower') }}</option>
+								<option value="upper">{{ $t('settings.other.casing.upper') }}</option>
+								<option value="start">{{ $t('settings.other.casing.start') }}</option>
+								<option value="sentence">{{ $t('settings.other.casing.sentence') }}</option>
+								</select>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.artistCasing') }}</p>
+								<select v-model="settings.artistCasing">
+								<option value="nothing">{{ $t('settings.other.casing.nothing') }}</option>
+								<option value="lower">{{ $t('settings.other.casing.lower') }}</option>
+								<option value="upper">{{ $t('settings.other.casing.upper') }}</option>
+								<option value="start">{{ $t('settings.other.casing.start') }}</option>
+								<option value="sentence">{{ $t('settings.other.casing.sentence') }}</option>
+								</select>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.featuredToTitle.title') }}</p>
+								<select v-model="settings.featuredToTitle">
+								<option value="0">{{ $t('settings.other.featuredToTitle.0') }}</option>
+								<option value="1">{{ $t('settings.other.featuredToTitle.1') }}</option>
+								<option value="3">{{ $t('settings.other.featuredToTitle.3') }}</option>
+								<option value="2">{{ $t('settings.other.featuredToTitle.2') }}</option>
+								</select>
+							</div>
+						</div>
+						<div class="settings-grid">
+							<label class="with-checkbox">
+								<input v-model="settings.padTracks" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.trackTitles.padTracks') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.removeAlbumVersion" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.removeAlbumVersion') }}</span>
+							</label>
+						</div>
+					</div>
+				</section>
+				<section v-show="section === 'covers'" :data-section="'covers'">
+					<div class="panel">
+						<h2>{{ $t('settings.covers.title') }}</h2>
+						<div class="settings-grid">
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.saveArtwork" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.covers.saveArtwork') }}</span>
+								</label>
+								<div class="input-group" v-if="settings.saveArtwork">
+									<p class="input-group-text">{{ $t('settings.covers.coverImageTemplate') }}</p>
+									<input v-model="settings.coverImageTemplate" type="text" />
+								</div>
+							</div>
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.saveArtworkArtist" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.covers.saveArtworkArtist') }}</span>
+								</label>
+								<div class="input-group" v-if="settings.saveArtworkArtist">
+									<p class="input-group-text">{{ $t('settings.covers.artistImageTemplate') }}</p>
+									<input v-model="settings.artistImageTemplate" type="text" />
+								</div>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.covers.localArtworkSize') }}</p>
+								<input v-model.number="settings.localArtworkSize" max="10000" min="100" step="100" type="number" />
+								<p v-if="settings.localArtworkSize > 1200" class="settings-warning">⚠️ {{ $t('settings.covers.imageSizeWarning') }}</p>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.covers.embeddedArtworkSize') }}</p>
+								<input v-model.number="settings.embeddedArtworkSize" max="10000" min="100" step="100" type="number" />
+								<p v-if="settings.embeddedArtworkSize > 1200" class="settings-warning">⚠️ {{ $t('settings.covers.imageSizeWarning') }}</p>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.covers.localArtworkFormat.title') }}</p>
+								<select v-model="settings.localArtworkFormat">
+									<option value="jpg">{{ $t('settings.covers.localArtworkFormat.jpg') }}</option>
+									<option value="png">{{ $t('settings.covers.localArtworkFormat.png') }}</option>
+									<option value="jpg,png">{{ $t('settings.covers.localArtworkFormat.both') }}</option>
+								</select>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.covers.jpegImageQuality') }}</p>
+								<input v-model.number="settings.jpegImageQuality" max="100" min="1" type="number" />
+							</div>
+						</div>
+						<div class="settings-grid">
+							<div>
+								<label class="with-checkbox">
+									<input v-model="settings.embeddedArtworkPNG" type="checkbox" />
+									<span class="checkbox-text">{{ $t('settings.covers.embeddedArtworkPNG') }}</span>
+								</label>
+								<p v-if="settings.embeddedArtworkPNG" class="settings-warning">⚠️ {{ $t('settings.covers.embeddedPNGWarning') }}</p>
+							</div>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.coverDescriptionUTF8" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.covers.coverDescriptionUTF8') }}</span>
+							</label>
+						</div>
+					</div>
+				</section>
+				<section v-show="section === 'tags'" :data-section="'tags'">
+					<div class="panel">
+						<h2>{{ $t('settings.tags.head') }}</h2>
+						<div class="settings-grid settings-grid--small">
+							<label class="with-checkbox">
+								<input v-model="settings.tags.title" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.title') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.artist" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.artist') }}</span>
+							</label>
+							<label v-if="settings.tags.multiArtistSeparator != 'default'" class="with-checkbox">
+								<input v-model="settings.tags.artists" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.artists') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.album" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.album') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.cover" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.cover') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.trackNumber" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.trackNumber') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.trackTotal" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.trackTotal') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.discNumber" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.discNumber') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.discTotal" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.discTotal') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.albumArtist" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.albumArtist') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.genre" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.genre') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.year" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.year') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.date" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.date') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.explicit" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.explicit') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.isrc" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.isrc') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.length" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.length') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.barcode" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.barcode') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.bpm" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.bpm') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.replayGain" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.replayGain') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.label" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.label') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.lyrics" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.lyrics') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.syncedLyrics" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.syncedLyrics') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.copyright" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.copyright') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.composer" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.composer') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.involvedPeople" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.involvedPeople') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.source" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.tags.source') }}</span>
+							</label>
+						</div>
+						<p v-if="settings.tags.multiArtistSeparator != 'default' && !settings.tags.artists" class="settings-warning">⚠️ {{ $t('settings.tags.artistsWarning') }}</p>
+					</div>
+					<div class="panel">
+						<h2>{{ $t('settings.tags.artistsAndDates') }}</h2>
+						<div class="settings-grid">
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.multiArtistSeparator.title') }}</p>
+								<select v-model="settings.tags.multiArtistSeparator">
+								<option value="nothing">{{ $t('settings.other.multiArtistSeparator.nothing') }}</option>
+								<option value="default">{{ $t('settings.other.multiArtistSeparator.default') }}</option>
+								<option value="andFeat">{{ $t('settings.other.multiArtistSeparator.andFeat') }}</option>
+								<option value=" & ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ' & ' }) }}</option>
+								<option value=",">{{ $t('settings.other.multiArtistSeparator.using', { separator: ',' }) }}</option>
+								<option value=", ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ', ' }) }}</option>
+								<option value="/">{{ $t('settings.other.multiArtistSeparator.using', { separator: '/' }) }}</option>
+								<option value=" / ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ' / ' }) }}</option>
+								<option value=";">{{ $t('settings.other.multiArtistSeparator.using', { separator: ';' }) }}</option>
+								<option value="; ">{{ $t('settings.other.multiArtistSeparator.using', { separator: '; ' }) }}</option>
+								</select>
+								<p v-if="settings.tags.multiArtistSeparator != 'default'" class="settings-warning">⚠️ {{ $t('settings.other.multiArtistSeparator.warning') }}</p>
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.other.dateFormat.title') }}</p>
+								<select v-model="settings.dateFormat">
+								<option value="Y-M-D">
+									{{
+									`${$t('settings.other.dateFormat.year')}-${$t('settings.other.dateFormat.month')}-${$t(
+									'settings.other.dateFormat.day'
+									)}`
+									}}
+								</option>
+								<option value="Y-D-M">
+									{{
+									`${$t('settings.other.dateFormat.year')}-${$t('settings.other.dateFormat.day')}-${$t(
+									'settings.other.dateFormat.month'
+									)}`
+									}}
+								</option>
+								<option value="D-M-Y">
+									{{
+									`${$t('settings.other.dateFormat.day')}-${$t('settings.other.dateFormat.month')}-${$t(
+									'settings.other.dateFormat.year'
+									)}`
+									}}
+								</option>
+								<option value="M-D-Y">
+									{{
+									`${$t('settings.other.dateFormat.month')}-${$t('settings.other.dateFormat.day')}-${$t(
+									'settings.other.dateFormat.year'
+									)}`
+									}}
+								</option>
+								<option value="Y">{{ $t('settings.other.dateFormat.year') }}</option>
+								</select>
+							</div>
+						</div>
+						<div class="settings-grid">
+							<label class="with-checkbox">
+								<input v-model="settings.tags.singleAlbumArtist" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.singleAlbumArtist') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.albumVariousArtists" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.albumVariousArtists') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.removeDuplicateArtists" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.removeDuplicateArtists') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.savePlaylistAsCompilation" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.savePlaylistAsCompilation') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.useNullSeparator" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.useNullSeparator') }}</span>
+							</label>
+							<label class="with-checkbox">
+								<input v-model="settings.tags.saveID3v1" type="checkbox" />
+								<span class="checkbox-text">{{ $t('settings.other.saveID3v1') }}</span>
+							</label>
+						</div>
+					</div>
+				</section>
+				<section v-show="section === 'spotify'" :data-section="'spotify'">
+					<div class="panel">
+						<h2>{{ $t('settings.spotify.title') }}</h2>
+						<p class="settings-note">
+							<router-link :to="{ name: 'Spotify Features' }">{{ $t('settings.spotify.question') }}</router-link>
+						</p>
+						<div class="settings-grid">
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.spotify.clientID') }}</p>
+								<input v-model="spotifyFeatures.clientId" type="text" />
+							</div>
+							<div class="input-group">
+								<p class="input-group-text">{{ $t('settings.spotify.clientSecret') }}</p>
+								<input v-model="spotifyFeatures.clientSecret" type="password" />
+							</div>
+						</div>
+						<div class="input-group">
+							<p class="input-group-text">Spotify Users</p>
+							<input v-model="spotifyUser" type="text" />
+							<p class="settings-note">Tip: you can insert here a list of Spotify Users IDs, separated by comma or space. All the public playlists by these users will be displayed in the Favorites section. A user ID is the part that comes after 'https://open.spotify.com/user/' and can be a set of alphanumeric characters or a profile name. You can also insert your own Spotify user ID as before.</p>
+						</div>
 						<label class="with-checkbox">
-							<input v-model="settings.tags.title" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.title') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.artist" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.artist') }}</span>
-						</label>
-						<label class="with-checkbox" v-if="settings.tags.multiArtistSeparator != 'default'">
-							<input v-model="settings.tags.artists" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.artists') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.album" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.album') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.cover" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.cover') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.trackNumber" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.trackNumber') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.trackTotal" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.trackTotal') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.discNumber" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.discNumber') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.discTotal" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.discTotal') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.albumArtist" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.albumArtist') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.genre" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.genre') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.year" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.year') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.date" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.date') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.explicit" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.explicit') }}</span>
+							<input v-model="spotifyFeatures.fallbackSearch" type="checkbox" />
+							<span class="checkbox-text">{{ $t('settings.downloads.fallbackSearch') }}</span>
 						</label>
 					</div>
-
-					<div class="settings-container__half">
+				</section>
+				<section v-show="section === 'other'" :data-section="'other'">
+					<div class="panel">
+						<h2>{{ $t('settings.other.title') }}</h2>
 						<label class="with-checkbox">
-							<input v-model="settings.tags.isrc" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.isrc') }}</span>
+							<input v-model="settings.autoCheckForUpdates" type="checkbox" />
+							<span class="checkbox-text">{{ $t('settings.other.autoCheckForUpdates') }}</span>
 						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.length" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.length') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.barcode" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.barcode') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.bpm" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.bpm') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.replayGain" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.replayGain') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.label" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.label') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.lyrics" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.lyrics') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.syncedLyrics" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.syncedLyrics') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.copyright" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.copyright') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.composer" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.composer') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.involvedPeople" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.involvedPeople') }}</span>
-						</label>
-						<label class="with-checkbox">
-							<input v-model="settings.tags.source" type="checkbox" />
-							<span class="checkbox-text">{{ $t('settings.tags.source') }}</span>
-						</label>
+						<div class="input-group">
+							<p class="input-group-text">{{ $t('settings.other.previewVolume') }}</p>
+							<div class="volume">
+								<input v-model.number="modelVolume" max="100" min="0" step="1" type="range" />
+								<span>{{ previewVolume }}%</span>
+							</div>
+						</div>
 					</div>
-				</div>
-				<p v-if="settings.tags.multiArtistSeparator != 'default' && !settings.tags.artists"
-					style="opacity: 0.75; color: #ffcc22">
-					⚠️ {{ $t('settings.tags.artistsWarning') }}
-				</p>
-			</BaseAccordion>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.downloads.queueConcurrency') }}</p>
-				<input v-model.number="settings.queueConcurrency" min="1" type="number" />
+				</section>
 			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.downloads.maxBitrate.title') }}</p>
-				<select v-model="settings.maxBitrate">
-					<option value="9" :disabled="!canDownload(9)">{{ $t('settings.downloads.maxBitrate.9') }}</option>
-					<option value="3" :disabled="!canDownload(3)">{{ $t('settings.downloads.maxBitrate.3') }}</option>
-					<option value="1" :disabled="!canDownload(1)">{{ $t('settings.downloads.maxBitrate.1') }}</option>
-				</select>
-			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.downloads.overwriteFile.title') }}</p>
-				<select v-model="settings.overwriteFile">
-					<option value="y">{{ $t('settings.downloads.overwriteFile.y') }}</option>
-					<option value="n">{{ $t('settings.downloads.overwriteFile.n') }}</option>
-					<option value="e">{{ $t('settings.downloads.overwriteFile.e') }}</option>
-					<option value="b">{{ $t('settings.downloads.overwriteFile.b') }}</option>
-					<option value="t">{{ $t('settings.downloads.overwriteFile.t') }}</option>
-					<option value="l">{{ $t('settings.downloads.overwriteFile.l') }}</option>
-				</select>
-			</div>
-
-			<div class="space-x-5 settings-container">
-				<div class="settings-container__third settings-container__third--only-checkbox">
-					<label class="with-checkbox">
-						<input v-model="settings.fallbackBitrate" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.fallbackBitrate') }}</span>
-					</label>
-
-					<label class="with-checkbox">
-						<input v-model="settings.fallbackSearch" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.fallbackSearch') }}</span>
-					</label>
-
-					<label class="with-checkbox">
-						<input v-model="settings.fallbackISRC" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.fallbackISRC') }}</span>
-					</label>
-				</div>
-				<div class="settings-container__third settings-container__third--only-checkbox">
-					<label class="with-checkbox">
-						<input v-model="settings.logErrors" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.logErrors') }}</span>
-					</label>
-
-					<label class="with-checkbox">
-						<input v-model="settings.logSearched" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.logSearched') }}</span>
-					</label>
-
-					<label class="with-checkbox">
-						<input v-model="settings.feelingLucky" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.feelingLucky') }}</span>
-					</label>
-				</div>
-				<div class="settings-container__third settings-container__third--only-checkbox">
-					<label class="with-checkbox">
-						<input v-model="settings.syncedLyrics" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.syncedLyrics') }}</span>
-					</label>
-
-					<label class="with-checkbox">
-						<input v-model="settings.createM3U8File" type="checkbox" />
-						<span class="checkbox-text">{{ $t('settings.downloads.createM3U8File') }}</span>
-					</label>
-				</div>
-			</div>
-
-			<div v-if="settings.createM3U8File" class="input-group">
-				<p class="input-group-text">{{ $t('settings.downloads.playlistFilenameTemplate') }}</p>
-				<input v-model="settings.playlistFilenameTemplate" type="text" />
-			</div>
-
-			<label v-if="clientMode" class="with-checkbox">
-				<input v-model="settings.clearQueueOnExit" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.downloads.clearQueueOnExit') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.tags.savePlaylistAsCompilation" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.savePlaylistAsCompilation') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.tags.useNullSeparator" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.useNullSeparator') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.tags.saveID3v1" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.saveID3v1') }}</span>
-			</label>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.multiArtistSeparator.title') }}</p>
-				<select v-model="settings.tags.multiArtistSeparator">
-					<option value="nothing">{{ $t('settings.other.multiArtistSeparator.nothing') }}</option>
-					<option value="default">{{ $t('settings.other.multiArtistSeparator.default') }}</option>
-					<option value="andFeat">{{ $t('settings.other.multiArtistSeparator.andFeat') }}</option>
-					<option value=" & ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ' & ' }) }}</option>
-					<option value=",">{{ $t('settings.other.multiArtistSeparator.using', { separator: ',' }) }}</option>
-					<option value=", ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ', ' }) }}</option>
-					<option value="/">{{ $t('settings.other.multiArtistSeparator.using', { separator: '/' }) }}</option>
-					<option value=" / ">{{ $t('settings.other.multiArtistSeparator.using', { separator: ' / ' }) }}</option>
-					<option value=";">{{ $t('settings.other.multiArtistSeparator.using', { separator: ';' }) }}</option>
-					<option value="; ">{{ $t('settings.other.multiArtistSeparator.using', { separator: '; ' }) }}</option>
-				</select>
-				<p v-if="settings.tags.multiArtistSeparator != 'default'" style="opacity: 0.75; color: #ffcc22">
-					⚠️ {{ $t('settings.other.multiArtistSeparator.warning') }}
-				</p>
-			</div>
-
-			<label class="with-checkbox">
-				<input v-model="settings.tags.singleAlbumArtist" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.singleAlbumArtist') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.albumVariousArtists" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.albumVariousArtists') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.removeAlbumVersion" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.removeAlbumVersion') }}</span>
-			</label>
-
-			<label class="with-checkbox">
-				<input v-model="settings.removeDuplicateArtists" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.removeDuplicateArtists') }}</span>
-			</label>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.dateFormat.title') }}</p>
-				<select v-model="settings.dateFormat">
-					<option value="Y-M-D">
-						{{
-						`${$t('settings.other.dateFormat.year')}-${$t('settings.other.dateFormat.month')}-${$t(
-						'settings.other.dateFormat.day'
-						)}`
-						}}
-					</option>
-					<option value="Y-D-M">
-						{{
-						`${$t('settings.other.dateFormat.year')}-${$t('settings.other.dateFormat.day')}-${$t(
-						'settings.other.dateFormat.month'
-						)}`
-						}}
-					</option>
-					<option value="D-M-Y">
-						{{
-						`${$t('settings.other.dateFormat.day')}-${$t('settings.other.dateFormat.month')}-${$t(
-						'settings.other.dateFormat.year'
-						)}`
-						}}
-					</option>
-					<option value="M-D-Y">
-						{{
-						`${$t('settings.other.dateFormat.month')}-${$t('settings.other.dateFormat.day')}-${$t(
-						'settings.other.dateFormat.year'
-						)}`
-						}}
-					</option>
-					<option value="Y">{{ $t('settings.other.dateFormat.year') }}</option>
-				</select>
-			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.featuredToTitle.title') }}</p>
-				<select v-model="settings.featuredToTitle">
-					<option value="0">{{ $t('settings.other.featuredToTitle.0') }}</option>
-					<option value="1">{{ $t('settings.other.featuredToTitle.1') }}</option>
-					<option value="3">{{ $t('settings.other.featuredToTitle.3') }}</option>
-					<option value="2">{{ $t('settings.other.featuredToTitle.2') }}</option>
-				</select>
-			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.titleCasing') }}</p>
-				<select v-model="settings.titleCasing">
-					<option value="nothing">{{ $t('settings.other.casing.nothing') }}</option>
-					<option value="lower">{{ $t('settings.other.casing.lower') }}</option>
-					<option value="upper">{{ $t('settings.other.casing.upper') }}</option>
-					<option value="start">{{ $t('settings.other.casing.start') }}</option>
-					<option value="sentence">{{ $t('settings.other.casing.sentence') }}</option>
-				</select>
-			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.artistCasing') }}</p>
-				<select v-model="settings.artistCasing">
-					<option value="nothing">{{ $t('settings.other.casing.nothing') }}</option>
-					<option value="lower">{{ $t('settings.other.casing.lower') }}</option>
-					<option value="upper">{{ $t('settings.other.casing.upper') }}</option>
-					<option value="start">{{ $t('settings.other.casing.start') }}</option>
-					<option value="sentence">{{ $t('settings.other.casing.sentence') }}</option>
-				</select>
-			</div>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.executeCommand.title') }}</p>
-				<p class="secondary-text">{{ $t('settings.other.executeCommand.description') }}</p>
-				<p v-if="settings.executeCommand"> {{ settings.executeCommand }} </p>
-				<p v-else>{{ $t('globals.empty').capitalize() }}</p>
-			</div>
-
-		</BaseAccordion>
-
-		<BaseAccordion class="settings-group">
-			<template #title>
-				<h3 class="settings-group__header">
-					<i class="material-icons">web</i>
-					{{ $t('settings.appearance.title') }}
-				</h3>
-			</template>
-
-			<label class="with-checkbox">
-				<input v-model="modelSlimDownloads" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.appearance.slimDownloadTab') }}</span>
-			</label>
-			<label class="mb-4 with-checkbox">
-				<input v-model="modelSlimSidebar" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.appearance.slimSidebar') }}</span>
-			</label>
-			<label class="mb-4 with-checkbox">
-				<input v-model="modelShowBitrateTags" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.appearance.bitrateTags') }}</span>
-			</label>
-			<label class="mb-4 with-checkbox">
-				<input v-model="modelShowSearchButton" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.appearance.searchButton') }}</span>
-			</label>
-
-		</BaseAccordion>
-
-		<BaseAccordion class="settings-group">
-			<template #title>
-				<h3 class="settings-group__header"><i class="material-icons">list</i>{{ $t('settings.other.title') }}</h3>
-			</template>
-
-			<label class="with-checkbox">
-				<input v-model="settings.autoCheckForUpdates" type="checkbox" />
-				<span class="checkbox-text">{{ $t('settings.other.autoCheckForUpdates') }}</span>
-			</label>
-
-			<div class="input-group">
-				<p class="input-group-text">{{ $t('settings.other.previewVolume') }}</p>
-				<input v-model.number="modelVolume" class="slider" max="100" min="0" step="1" type="range" />
-				<span>{{ previewVolume }}%</span>
-			</div>
-
-			<BaseAccordion class="settings-group">
-				<template #title>
-					<h3 class="settings-group__header">
-						<svg class="mr-4 w-6 h-6" enable-background="new 0 0 24 24" style="fill: #1db954" viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg">
-							<path
-								d="m12 24c6.624 0 12-5.376 12-12s-5.376-12-12-12-12 5.376-12 12 5.376 12 12 12zm4.872-6.344v.001c-.807 0-3.356-2.828-10.52-1.36-.189.049-.436.126-.576.126-.915 0-1.09-1.369-.106-1.578 3.963-.875 8.013-.798 11.467 1.268.824.526.474 1.543-.265 1.543zm1.303-3.173c-.113-.03-.08.069-.597-.203-3.025-1.79-7.533-2.512-11.545-1.423-.232.063-.358.126-.576.126-1.071 0-1.355-1.611-.188-1.94 4.716-1.325 9.775-.552 13.297 1.543.392.232.547.533.547.953-.005.522-.411.944-.938.944zm-13.627-7.485c4.523-1.324 11.368-.906 15.624 1.578 1.091.629.662 2.22-.498 2.22l-.001-.001c-.252 0-.407-.063-.625-.189-3.443-2.056-9.604-2.549-13.59-1.436-.175.048-.393.125-.625.125-.639 0-1.127-.499-1.127-1.142 0-.657.407-1.029.842-1.155z" />
-						</svg>
-						{{ $t('settings.spotify.title') }}
-					</h3>
-				</template>
-
-				<p class="mb-3">
-					<router-link :to="{ name: 'Spotify Features' }">
-						{{ $t('settings.spotify.question') }}
-					</router-link>
-				</p>
-
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.spotify.clientID') }}</p>
-					<input v-model="spotifyFeatures.clientId" type="text" />
-				</div>
-				<br>
-				<div class="input-group">
-					<p class="input-group-text">{{ $t('settings.spotify.clientSecret') }}</p>
-					<input v-model="spotifyFeatures.clientSecret" type="password" />
-				</div>
-				<br>
-				<div class="input-group">
-					<!-- <p class="input-group-text">{{ $t('settings.spotify.username') }}</p> -->
-					<p class="input-group-text">Spotify Users</p>
-					<p style="font-size: 13px; font-style: italic;">Tip: you can insert here a list of Spotify Users IDs,
-						separated by comma or space. All the public
-						playlists by these users will be displayed in the Favorites section. A user ID is the part that comes after
-						'https://open.spotify.com/user/' and can be a set of alphanumeric characters or a profile name.<br>You can also insert your own Spotify user ID as before.</p>
-					<input v-model="spotifyUser" type="text" />
-				</div>
-				<br>
-				<label class="with-checkbox">
-					<input v-model="spotifyFeatures.fallbackSearch" type="checkbox" />
-					<span class="checkbox-text">{{ $t('settings.downloads.fallbackSearch') }}</span>
-				</label>
-			</BaseAccordion>
-
-		</BaseAccordion>
-
-		<footer class="bg-background-main">
-			<button class="mr-2 btn btn-primary" @click="resetToDefault">{{ $t('settings.reset') }}</button>
-			<button class="btn btn-primary" @click="saveSettings">{{ $t('settings.save') }}</button>
-		</footer>
+		</div>
 	</div>
 </template>
 
@@ -749,17 +634,31 @@ import { socket } from '@/utils/socket'
 import { flags } from '@/utils/flags'
 import { copyToClipboard } from '@/utils/utils'
 
-import BaseAccordion from '@/components/globals/BaseAccordion.vue'
+import { useTheme } from '@/use/theme'
 import { fetchData, postToServer } from '@/utils/api'
 import { getFormItem } from '@/utils/forms'
 
 export default {
 	components: {
-		BaseAccordion,
 		TemplateVariablesList
+	},
+	setup() {
+		return useTheme()
 	},
 	data() {
 		return {
+			section: 'login',
+			sections: [
+				{ id: 'login', label: 'settings.login.title' },
+				{ id: 'appearance', label: 'settings.appearance.title' },
+				{ id: 'downloads', label: 'settings.downloads.title' },
+				{ id: 'folders', label: 'settings.folders.title' },
+				{ id: 'templates', label: 'settings.templates.title' },
+				{ id: 'covers', label: 'settings.covers.title' },
+				{ id: 'tags', label: 'settings.tags.nav' },
+				{ id: 'spotify', label: 'settings.spotify.title' },
+				{ id: 'other', label: 'settings.other.title' }
+			],
 			flags,
 			currentLocale: this.$i18n.locale,
 			locales: this.$i18n.availableLocales,
@@ -1080,126 +979,204 @@ export default {
 </script>
 
 <style scoped>
-#logged_in_info {
+.settings-header {
+	position: sticky;
+	z-index: 6;
+	top: -8px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 0 16px;
+	background: var(--bg);
+}
+.settings-header h1 {
+	flex: 1;
+}
+
+.settings-body {
 	display: grid;
-	align-items: center;
+	grid-template-columns: 180px minmax(0, 1fr);
+	gap: 24px;
+}
+.settings-nav {
+	position: sticky;
+	top: 66px;
+	display: flex;
 	flex-direction: column;
-	justify-content: center;
-	grid-template-columns: 128px auto;
-	grid-template-rows: auto auto;
+	gap: 2px;
+	align-self: start;
 }
-
-#logged_in_info .user_info {
-	padding-left: 24px;
-}
-
-#family_account {
-	margin-top: 24px;
-	grid-column: 1 / span 2;
-}
-
-.languages__item.odd {
-	background-color: var(--table-bg);
-}
-
-.languages__item.even {
-	background-color: var(--table-zebra);
-}
-
-.languages__item.active {
-	background-color: hsl(272, 100%, 69%);
-}
-
-.languages__item:not(.active):hover {
-	background-color: var(--table-highlight);
-}
-
-.locale-flag {
-	justify-content: center;
+.settings-nav button {
+	padding: 9px 12px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: var(--ink-soft);
+	font: 600 15px var(--font-body);
+	text-align: left;
 	cursor: pointer;
-	width: 60px;
+}
+.settings-nav button:hover {
+	background: var(--panel-2);
+	color: var(--ink);
+}
+.settings-nav button[aria-current] {
+	background: var(--panel-3);
+	color: var(--ink);
+}
+/* The queue takes room too, so this one is about small windows only */
+@media (max-width: 860px) {
+	.settings-body {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+	.settings-nav {
+		position: static;
+		flex-flow: row wrap;
+	}
 }
 
-.locale-flag:not(:last-child) {
-	margin-right: 10px;
+.settings-sections .panel {
+	margin-bottom: 16px;
 }
-
-.locale-flag.locale-flag--current /deep/ svg {
-	filter: brightness(1) !important;
+.settings-sections h2 {
+	margin-bottom: 14px;
 }
-
-.locale-flag /deep/ svg {
-	width: 40px !important;
-	height: 40px !important;
-	filter: brightness(0.5);
+.settings-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 14px 18px;
+	margin-bottom: 18px;
 }
-
-.settings-group {
-	border-top-width: 1px;
-	border-color: #3a393d;
+.settings-grid--small {
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
-
-.settings-group__header {
-	display: inline-flex;
-	align-items: center;
-	padding-top: 1rem;
-	padding-bottom: 1rem;
-	font-size: 1.25rem;
-}
-
-.settings-group__header i.material-icons {
-	margin-right: 1rem;
-}
-
-.settings-container {
-	display: flex;
-}
-
-.settings-container__half {
-	width: 50%;
-}
-
-.settings-container__third {
-	width: 33%;
-}
-
-.settings-container__third--only-checkbox {
-	display: flex;
-	align-items: start;
-	flex-direction: column;
-	justify-content: center;
-}
-
-.settings-container__half>*,
-.settings-container__third>* {
-	margin-bottom: 1rem;
+.settings-grid:last-child {
+	margin-bottom: 0;
 }
 
 .with-checkbox {
 	display: flex;
-	align-items: center;
-}
-
-.with-checkbox [type='checkbox'] {
+	align-items: flex-start;
+	gap: 10px;
 	cursor: pointer;
 }
-
 .with-checkbox .checkbox-text {
-	margin-left: 10px;
-	cursor: pointer;
+	line-height: 19px;
 	user-select: none;
 }
-
-/* Input group */
-.input-group .input-group-text {
-	margin-bottom: 0.5rem;
+.with-checkbox + .input-group,
+.input-group + .input-group,
+.input-group + .with-checkbox {
+	margin-top: 14px;
+}
+.settings-grid > .input-group,
+.settings-grid > .with-checkbox {
+	margin-top: 0;
+}
+.input-group-text {
+	margin-bottom: 6px;
+	color: var(--ink-soft);
+	font-size: 14px;
+	font-weight: 600;
+}
+.input-with-button {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.input-with-button input {
+	flex: 1 1 200px;
+	width: auto;
+	min-width: 0;
+}
+.input-with-button .btn {
+	height: 42px;
+}
+.settings-note {
+	margin: 8px 0 12px;
+	color: var(--ink-faint);
+	font-size: 14px;
+}
+.settings-warning {
+	margin-top: 6px;
+	color: var(--amber);
+	font-size: 14px;
+}
+.volume {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 420px;
 }
 
-.login-button {
-	display: block;
-	margin-left: auto;
-	padding-left: 24px;
-	padding-right: 24px;
-	margin-top: 0px;
+#logged_in_info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 18px;
+}
+#settings_picture {
+	width: 84px;
+	height: 84px;
+	border-radius: 50%;
+	background: var(--panel-2);
+}
+.user_info {
+	flex: 1;
+}
+
+.theme-picker {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+	gap: 14px 12px;
+}
+.theme-picker button {
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font: 600 13.5px var(--font-body);
+	text-align: left;
+	cursor: pointer;
+}
+.theme-picker button:focus-visible {
+	outline: none;
+}
+.theme-picker__tile {
+	display: grid;
+	height: 58px;
+	margin-bottom: 6px;
+	border: 2px solid var(--line);
+	border-radius: 12px;
+	background: var(--bg);
+	place-items: center;
+}
+.theme-picker__tile > span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	width: 62%;
+	height: 26px;
+	border-radius: 7px;
+	background: var(--panel-2);
+}
+.theme-picker__tile i {
+	width: 9px;
+	height: 12px;
+	border-radius: 3px;
+	background: var(--ink);
+}
+.theme-picker__tile i:nth-child(1) {
+	background: var(--accent);
+}
+.theme-picker__tile i:nth-child(2) {
+	background: var(--link);
+}
+.theme-picker button[aria-checked='true'] .theme-picker__tile,
+.theme-picker button:focus-visible .theme-picker__tile {
+	border-color: var(--link);
+	box-shadow: 0 0 0 2px var(--link);
 }
 </style>

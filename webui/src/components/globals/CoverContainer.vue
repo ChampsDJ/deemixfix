@@ -1,21 +1,15 @@
 <template>
-	<div class="relative cover-container group">
-		<img
-			aria-hidden="true"
-			class="block w-full opacity-100 coverart"
-			:class="{ rounded: isRounded, 'rounded-full': isCircle }"
-			:src="cover"
-		/>
+	<div class="cover-container" :class="{ 'cover-container--circle': isCircle }">
+		<img aria-hidden="true" class="coverart" loading="lazy" decoding="async" :src="cover" />
 
 		<button
-			role="button"
 			aria-label="download"
 			:data-link="link"
-			class="absolute p-0 text-center bg-black border-0 rounded-full opacity-0 download_overlay hover:bg-primary"
-			tabindex="0"
+			class="fab download_overlay"
+			:title="$t('globals.download_hint')"
 			v-on="$listeners"
 		>
-			<i class="text-white cursor-pointer material-icons" :title="$t('globals.download_hint')">get_app</i>
+			<i class="material-icons">file_download</i>
 		</button>
 	</div>
 </template>
@@ -46,36 +40,28 @@ export default {
 
 <style scoped>
 .cover-container {
-	width: 156px;
-	height: 156px;
-	margin: 0px auto 10px;
+	position: relative;
+	margin-bottom: 9px;
 }
 .cover-container .coverart {
-	backface-visibility: hidden;
-	transition: 0.5s ease;
-	height: auto;
+	display: block;
+	width: 100%;
+	border-radius: var(--radius);
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+.cover-container--circle .coverart {
+	border-radius: 50%;
 }
 .cover-container .download_overlay {
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	transition: 0.5s ease;
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 	opacity: 0;
-	min-width: 2rem;
-	height: 2.75rem;
-	text-align: center;
 }
-.cover-container .download_overlay i {
-	padding: 0.625rem;
-}
+.cover-container:hover .download_overlay,
 .cover-container .download_overlay:focus {
 	opacity: 1;
-}
-.cover-container:hover .coverart {
-	opacity: 0.75;
-}
-.cover-container:hover .download_overlay {
-	opacity: 1;
-	border: 0;
 }
 </style>

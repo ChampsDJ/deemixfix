@@ -1,49 +1,37 @@
 <template>
 	<div class="download-object" :data-link-only="generateLink">
-		<div class="download-info">
-			<div class="relative coverart rounded">
-				<img width="75px" :src="queueItem.cover" :alt="`Cover ${queueItem.title}`">
-				<span v-if="showTags" class="tag">{{ bitrateText }}</span>
-			</div>
-
-			<div class="download-info-data">
-				<span class="download-line">
-					<i v-if="queueItem.explicit" class="material-icons explicit-icon">explicit</i> {{ queueItem.title }}
-				</span>
-				<span class="download-slim-separator"> - </span>
-				<span>{{ queueItem.artist }}</span>
-			</div>
-
-			<div class="download-info-status" style="text-align: center">
-				<span class="download-line"> {{ queueItem.downloaded + queueItem.failed }}/{{ queueItem.size }} </span>
-
-				<span
-					v-if="hasFails"
-					class="flex items-center"
-					:class="{ clickable: hasFails }"
-					style="justify-content: center"
-					@click="hasFails ? $emit('show-errors', queueItem) : null"
-				>
-					{{ queueItem.failed }}
-					<i class="material-icons">error_outline</i>
-				</span>
-			</div>
+		<div class="download-cover">
+			<img class="coverart" loading="lazy" decoding="async" :src="queueItem.cover" :alt="`Cover ${queueItem.title}`" />
+			<span v-if="showTags" class="tag">{{ bitrateText }}</span>
 		</div>
 
-		<div class="download-bar">
-			<div class="progress">
-				<div :class="barClass" :style="barStyle"></div>
-			</div>
-			<i
-				v-if="!isLoading"
-				class="material-icons queue_icon"
-				:class="{ clickable: finishedWithFails || resultIconText === 'delete_forever' }"
-				@click="onResultIconClick"
-			>
-				{{ resultIconText }}
-			</i>
-			<div v-else class="circle-loader"></div>
+		<div class="download-info-data">
+			<p class="download-line download-title" :title="queueItem.title">
+				<i v-if="queueItem.explicit" class="material-icons explicit-icon">explicit</i>{{ queueItem.title }}
+			</p>
+			<p class="download-line download-artist">{{ queueItem.artist }}</p>
+			<p class="download-status">
+				{{ statusText }}
+				<button v-if="hasFails" class="download-fails" @click="$emit('show-errors', queueItem)">
+					{{ $t('queue.failed', { n: queueItem.failed }) }}
+				</button>
+			</p>
 		</div>
+
+		<span v-if="isLoading" class="circle-loader"></span>
+		<button
+			v-else-if="finishedWithFails || canCancel"
+			class="queue_icon"
+			:title="finishedWithFails ? $t('queue.retry') : $t('queue.cancel')"
+			:aria-label="finishedWithFails ? $t('queue.retry') : $t('queue.cancel')"
+			@click="onResultIconClick"
+		>
+			<i class="material-icons">{{ finishedWithFails ? 'refresh' : 'close' }}</i>
+		</button>
+		<i v-else-if="queueItem.status === 'download finished'" class="material-icons queue_done">check</i>
+		<span v-else></span>
+
+		<div class="progress"><div :class="barClass" :style="barStyle"></div></div>
 	</div>
 </template>
 
@@ -94,53 +82,39 @@ export default {
 		},
 		barStyle() {
 			let width = 0
-			let backgroundColor = 'var(--primary-color)'
-
-			if (this.hasFails || this.hasErrors) {
-				// Orange
-				backgroundColor = 'hsl(33, 100%, 47%)'
-			} else {
-				// Green
-				backgroundColor = 'hsl(150, 76%, 34%)'
-			}
-
-			if (this.allFailed) {
-				// Red
-				backgroundColor = 'hsl(360, 100%, 35%)'
-			}
-
-			if (this.queueItem.status === 'download finished') {
-				width = 100
-			}
+			let backgroundColor = 'var(--accent)'
 
 			if (this.queueItem.status === 'downloading') {
 				width = this.queueItem.progress
 			}
 
 			if (this.queueItem.status === 'converting') {
-				width = 100 - this.queueItem.conversion
-				backgroundColor = 'hsl(46, 100%, 50%)'
+				width = this.queueItem.conversion
+				backgroundColor = 'var(--link)'
 			}
-
-			return {
-				width: `${width}%`,
-				backgroundColor
-			}
-		},
-		resultIconText() {
-			let text = 'delete_forever'
 
 			if (this.queueItem.status === 'download finished') {
-				if (!(this.hasFails || this.hasErrors)) {
-					text = 'done'
-				} else if (this.queueItem.failed >= this.queueItem.size) {
-					text = 'error'
-				} else {
-					text = 'warning'
-				}
+				width = 100
+				backgroundColor = 'var(--green)'
 			}
 
-			return text
+			if (this.hasFails || this.hasErrors) backgroundColor = 'var(--amber)'
+			if (this.allFailed) backgroundColor = 'var(--red)'
+
+			return { transform: `scaleX(${width / 100})`, backgroundColor }
+		},
+		statusText() {
+			const { status, size, conversion } = this.queueItem
+
+			if (status === 'converting') return this.$t('queue.converting', { n: Math.round(conversion) })
+			if (status === 'download finished' && !this.hasFails) return `${this.$t('queue.done')} · ${size}`
+
+			const count = `${this.queueItem.downloaded + this.queueItem.failed}/${size}`
+			return status ? count : `${this.$t('queue.waiting')} · ${count}`
+		},
+		canCancel() {
+			// There is no cancelling while it converts
+			return this.queueItem.status !== 'download finished' && this.queueItem.status !== 'converting'
 		},
 		generateLink() {
 			switch (this.queueItem.type) {
@@ -191,158 +165,117 @@ export default {
 
 <style>
 .download-object {
-	padding-bottom: 8px;
-}
-.download-object .download-info {
-	display: flex;
+	display: grid;
+	flex: none;
+	grid-template-columns: 54px minmax(0, 1fr) 34px;
 	align-items: center;
+	gap: 10px 12px;
+	padding: 11px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--panel-2);
 }
-.download-object .download-info .coverart {
-	height: 75px;
-	width: 75px;
-	flex: 0 0 75px;
-	overflow: hidden;
+.download-cover {
+	position: relative;
 }
-.download-object .download-info .coverart .tag {
+.download-cover img {
+	display: block;
+	width: 54px;
+	height: 54px;
+	border-radius: 8px;
+	object-fit: cover;
+}
+.download-cover .tag {
 	position: absolute;
-	bottom: 0px;
-	right: 0px;
+	right: 2px;
+	bottom: 2px;
+	padding: 0 4px;
+	font-size: 10px;
 }
-.download-object .download-info .download-line {
-	display: block;
-}
-.download-object .download-info .download-line .explicit-icon {
-	vertical-align: bottom;
-}
-.download-object .download-info .download-slim-separator {
-	display: none;
-}
-.download-object .download-info-data {
-	flex: 1 50%;
-	margin-left: 8px;
+.download-line {
 	overflow: hidden;
-}
-.download-object .download-info-status {
-	flex: 1 15%;
-	margin-left: 8px;
-	width: 80px;
-}
-.download-object > .download-bar {
-	display: flex;
-	align-items: center;
-	height: 24px;
-}
-.download-object > .download-bar > .queue_icon {
-	cursor: default;
-	margin-left: 8px;
-}
-.download-object > .download-bar > .progress {
-	margin: 0;
-}
-
-#download_list:not(.slim) .download-line {
-	overflow: hidden;
-	white-space: nowrap;
 	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.download-title {
+	font-weight: 600;
+}
+.download-artist,
+.download-status {
+	color: var(--ink-faint);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+.explicit-icon {
+	margin-right: 4px;
+	color: var(--ink-faint);
+	font-size: 16px;
+	vertical-align: -3px;
+}
+.download-fails {
+	border: 0;
+	background: none;
+	color: var(--red);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+.queue_icon {
+	display: grid;
+	width: 34px;
+	height: 34px;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--ink-soft);
+	cursor: pointer;
+	place-items: center;
+}
+.queue_icon:hover {
+	background: var(--panel-3);
+	color: var(--ink);
+}
+.queue_done {
+	color: var(--green);
+	justify-self: center;
 }
 
-#download_list.slim > .download-object .download-info {
-	display: block;
+#download_list.slim .download-object {
+	grid-template-columns: minmax(0, 1fr) 34px;
+	gap: 6px 10px;
+	padding: 7px 10px;
 }
-#download_list.slim > .download-object .download-info .coverart {
+#download_list.slim .download-cover,
+#download_list.slim .download-artist {
 	display: none;
-}
-#download_list.slim > .download-object .download-info .download-line {
-	display: inline-block;
-}
-#download_list.slim > .download-object .download-info .download-slim-separator {
-	display: inline-block;
-}
-#download_list.slim > .download-object .download-info-data {
-	width: calc(80% - 16px);
-	display: inline-block;
-	padding-left: 0;
-}
-#download_list.slim > .download-object .download-info-status {
-	width: 20%;
-	display: inline-block;
-	float: right;
 }
 
 .progress {
-	position: relative;
-	height: 4px;
-	display: block;
-	width: 100%;
-	background-color: var(--secondary-background);
-	border-radius: 2px;
-	margin: 0.5rem 0 1rem 0;
+	height: 6px;
 	overflow: hidden;
+	border-radius: 6px;
+	background: var(--panel-3);
+	grid-column: 1 / -1;
+}
+.progress > div {
+	width: 100%;
+	height: 100%;
+	border-radius: 6px;
+	transform-origin: left;
 }
 .progress .determinate {
-	position: absolute;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	background-color: var(--primary-color);
-	transition: width 0.3s linear;
-}
-.progress .converting {
-	background-color: var(--secondary-color);
-	transition: none !important;
+	transition: transform 0.3s linear;
 }
 .progress .indeterminate {
-	background-color: var(--primary-color);
+	animation: queue-waiting 1.6s ease-in-out infinite;
+	opacity: 0.6;
 }
-.progress .indeterminate::before {
-	content: '';
-	position: absolute;
-	background-color: inherit;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	will-change: left, right;
-	animation: indeterminate 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
-}
-.progress .indeterminate::after {
-	content: '';
-	position: absolute;
-	background-color: inherit;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	will-change: left, right;
-	animation: indeterminate-short 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
-	animation-delay: 1.15s;
-}
-
-@keyframes indeterminate {
-	0% {
-		left: -35%;
-		right: 100%;
+@keyframes queue-waiting {
+	from {
+		transform: translateX(-100%) scaleX(0.4);
 	}
-	60% {
-		left: 100%;
-		right: -90%;
-	}
-	100% {
-		left: 100%;
-		right: -90%;
-	}
-}
-
-@keyframes indeterminate-short {
-	0% {
-		left: -200%;
-		right: 100%;
-	}
-	60% {
-		left: 107%;
-		right: -8%;
-	}
-	100% {
-		left: 107%;
-		right: -8%;
+	to {
+		transform: translateX(100%) scaleX(0.4);
 	}
 }
 </style>

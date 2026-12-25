@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<h1 class="mb-8 text-5xl">{{ $t('errors.title', { name: title }) }}</h1>
+		<h1 class="page-title">{{ $t('errors.title', { name: title }) }}</h1>
 
 		<table class="table table--tracklist" v-if="errors.length >= 1">
 			<tr>

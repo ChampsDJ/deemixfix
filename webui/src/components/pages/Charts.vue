@@ -1,27 +1,27 @@
 <template>
 	<div>
-		<h1 class="mb-8 text-5xl">{{ $t('charts.title') }} {{ country ? `- ${country}` : '' }}</h1>
+		<h1 class="page-title">{{ $t('charts.title') }} {{ country ? `- ${country}` : '' }}</h1>
 
 		<div v-if="country">
-			<p>
-				<button class="btn btn-primary" @click="onChangeCountry">{{ $t('charts.changeCountry') }}</button>
+			<p class="chart-actions">
+				<button class="btn" @click="onChangeCountry">{{ $t('charts.changeCountry') }}</button>
 				<button v-if="isLoggedIn" :data-link="'https://www.deezer.com/playlist/' + id" class="btn btn-primary"
 					@click.stop="addToQueue">
 					{{ $t('charts.download') }}
 				</button>
-				<router-link :to="{ name: 'Settings' }" v-else class="p3 ml-3">{{ $t('toasts.loginNeededToDownload') }}</router-link>
+				<router-link :to="{ name: 'Settings' }" v-else class="p3">{{ $t('toasts.loginNeededToDownload') }}</router-link>
 			</p>
-			<table class="table table--charts mt-6">
+			<table class="table table--charts">
 				<tbody>
 					<tr v-for="(track, pos) in chart" :key="pos" class="track_row">
-						<td :class="{ first: pos === 0 }" class="p-3 text-center cursor-default">
+						<td class="table__cell--small">
 							{{ pos + 1 }}
 						</td>
-						<td class="table__icon table__icon--big">
+						<td class="table__icon">
 							<span :data-preview="track.preview" class="relative inline-block rounded cursor-pointer"
 								@click="playPausePreview">
 								<PreviewControls v-if="track.preview" />
-								<img :src="track.album.cover_small" class="rounded coverart" />
+								<img :src="track.album.cover_small" class="rounded coverart" loading="lazy" decoding="async" />
 							</span>
 						</td>
 						<td class="table__cell--large">
@@ -41,12 +41,9 @@
 						<td class="table__cell--small table__cell--center">
 							{{ convertDuration(track.duration) }}
 						</td>
-						<td v-if="isLoggedIn" :data-link="track.link" aria-label="download" class="group" role="button"
+						<td v-if="isLoggedIn" :data-link="track.link" aria-label="download" class="cursor-pointer table__cell--action" role="button"
 							@click.stop="addToQueue">
-							<i :title="$t('globals.download_hint')"
-								class="transition-colors duration-150 ease-in-out material-icons group-hover:text-primary">
-								get_app
-							</i>
+							<i class="material-icons row-download" :title="$t('globals.download_hint')">file_download</i>
 						</td>
 					</tr>
 				</tbody>
@@ -55,9 +52,9 @@
 
 		<div v-else class="release-grid">
 			<div v-for="release in countries" :key="release.id" :aria-label="release.title" :data-id="release.id"
-				:data-title="release.title" class="w-40 h-40 release clickable" role="button" tabindex="0" @click="getTrackList"
+				:data-title="release.title" class="release clickable" role="button" tabindex="0" @click="getTrackList"
 				@keyup.enter="getTrackList">
-				<img :src="release.picture_medium" class="w-full rounded coverart" :alt="release.title" />
+				<img :src="release.picture_medium" class="chart-cover coverart" loading="lazy" decoding="async" :alt="release.title" />
 			</div>
 		</div>
 	</div>
@@ -160,3 +157,22 @@ export default {
 	}
 }
 </script>
+
+<style scoped>
+.chart-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 18px;
+}
+.chart-cover {
+	display: block;
+	width: 100%;
+	border-radius: var(--radius);
+	aspect-ratio: 1;
+}
+.release:hover .chart-cover {
+	filter: brightness(1.1);
+}
+</style>

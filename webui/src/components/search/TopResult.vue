@@ -1,34 +1,26 @@
 <template>
-	<div class="flex flex-col items-center justify-center">
-		<router-link
-			custom
-			v-slot="{ navigate }"
-			class="cursor-pointer"
-			:to="{ name: upperCaseFirstLowerCaseRest($attrs.info.type), params: { id: $attrs.info.id } }"
-		>
-			<div @click="navigate" @keypress.enter="navigate" role="link">
-				<CoverContainer
-					class="w-40 h-40"
-					:is-rounded="$attrs.info.type !== 'artist'"
-					:is-circle="$attrs.info.type === 'artist'"
-					:cover="$attrs.info.picture"
-					:link="$attrs.info.link"
-					@click.stop="$emit('add-to-queue', $event)"
-				/>
+	<router-link
+		custom
+		v-slot="{ navigate }"
+		:to="{ name: upperCaseFirstLowerCaseRest($attrs.info.type), params: { id: $attrs.info.id } }"
+	>
+		<div class="top-result panel" role="link" tabindex="0" @click="navigate" @keypress.enter="navigate">
+			<CoverContainer
+				class="top-result__cover"
+				:is-circle="$attrs.info.type === 'artist'"
+				:cover="$attrs.info.picture"
+				:link="$attrs.info.link"
+				@click.stop="$emit('add-to-queue', $event)"
+			/>
 
-				<p class="mt-4 mb-1 text-xl text-center transition-colors duration-200 ease-in-out hover:text-primary">
-					{{ $attrs.info.title }}
+			<div>
+				<h1>{{ $attrs.info.title }}</h1>
+				<p class="secondary-text">
+					<span class="capitalize">{{ $tc(`globals.listTabs.${$attrs.info.type}`, 1) }}</span> · {{ fansNumber }}
 				</p>
 			</div>
-		</router-link>
-
-		<p class="mb-3 text-center secondary-text">
-			{{ fansNumber }}
-		</p>
-		<span class="p-1 px-2 text-xs text-center capitalize bg-primary rounded-xl">
-			{{ $tc(`globals.listTabs.${$attrs.info.type}`, 1) }}
-		</span>
-	</div>
+		</div>
+	</router-link>
 </template>
 
 <script>
@@ -61,3 +53,20 @@ export default {
 	}
 }
 </script>
+
+<style scoped>
+.top-result {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	cursor: pointer;
+}
+.top-result:hover {
+	border-color: var(--ink-faint);
+}
+.top-result__cover {
+	flex: none;
+	width: 130px;
+	margin: 0;
+}
+</style>

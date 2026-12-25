@@ -68,38 +68,39 @@ export default {
 .smallmodal {
 	position: fixed;
 	z-index: 1250;
-	left: 0;
-	top: 0;
-	width: 100%;
-	height: 100%;
+	inset: 0;
+	display: grid;
 	overflow: auto;
-	background-color: hsla(0, 0%, 0%, 0.4);
-	animation-duration: 0.3s;
+	background-color: rgba(0, 0, 0, 0.55);
+	place-items: center;
+}
+.smallmodal.animated {
+	animation-duration: 0.15s;
+}
+.smallmodal.fadeIn {
+	animation-name: fadeIn;
+}
+.smallmodal.fadeOut {
+	animation-name: fadeOut;
+}
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes fadeOut {
+	to {
+		opacity: 0;
+	}
 }
 
 .smallmodal-content {
-	--modal-content-width: 95%;
-	background-color: transparent;
-	margin: auto;
-	width: var(--modal-content-width);
-	position: relative;
-	top: 50%;
-	transform: translateY(-50%);
-}
-@media only screen and (min-width: 601px) {
-	.smallmodal-content {
-		--modal-content-width: 85%;
-	}
-}
-@media only screen and (min-width: 993px) {
-	.smallmodal-content {
-		--modal-content-width: 70%;
-	}
-}
-
-
-.smallmodal-content button {
-	width: 100%;
-	margin-bottom: 8px;
+	display: grid;
+	gap: 10px;
+	width: min(360px, 90vw);
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--panel);
 }
 </style>

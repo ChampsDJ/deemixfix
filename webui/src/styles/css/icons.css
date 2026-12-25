@@ -9,11 +9,11 @@
 }
 
 .material-icons.title-icon.title-icon--explicit {
-	color: hsl(240, 5%, 59%);
+	color: var(--ink-faint);
 }
 
 .material-icons.title-icon.title-icon--new {
-	color: hsl(27, 100%, 50%);
+	color: var(--amber);
 }
 
 .material-icons.disabled {

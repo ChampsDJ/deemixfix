@@ -6,21 +6,20 @@
 		@scroll="$route.name === 'Search' ? handleContentScroll($event) : null"
 	>
 		<div id="container">
-			<BackButton v-if="showBackButton" class="sticky -ml-20" style="top: 1rem" />
+			<BackButton v-if="showBackButton" />
+
+			<!-- Each album or playlist you open is a page of its own: only the last few stay in memory -->
+			<keep-alive :max="5">
+				<router-view v-if="isTracklist" :key="$route.fullPath"></router-view>
+			</keep-alive>
 
 			<keep-alive>
-				<router-view
-					v-if="!$route.meta.notKeepAlive"
-					:key="$route.fullPath"
-					:class="{ '-mt-16': showBackButton }"
-					:perform-scrolled-search="performScrolledSearch"
-				></router-view>
+				<router-view v-if="!isTracklist && !$route.meta.notKeepAlive" :key="$route.path"></router-view>
 			</keep-alive>
 
 			<router-view
 				v-if="$route.meta.notKeepAlive"
 				:key="$route.fullPath"
-				:class="{ '-mt-16': showBackButton }"
 				:perform-scrolled-search="performScrolledSearch"
 			></router-view>
 		</div>
@@ -39,6 +38,9 @@ export default {
 		performScrolledSearch: false
 	}),
 	computed: {
+		isTracklist() {
+			return ['Tracklist', 'Album', 'Playlist', 'Spotify Playlist'].includes(this.$route.name)
+		},
 		showBackButton() {
 			return ['Tracklist', 'Artist', 'Album', 'Playlist', 'Spotify Playlist'].includes(this.$route.name)
 		}
@@ -63,45 +65,17 @@ export default {
 </script>
 
 <style>
-#container {
-	--container-width: 95%;
-	margin: 0 auto;
-	max-width: 1280px;
-	width: var(--container-width);
-	transform: scale(1);
-}
-@media only screen and (min-width: 601px) {
-	#container {
-		--container-width: 85%;
-	}
-}
-@media only screen and (min-width: 993px) {
-	#container {
-		--container-width: 70%;
-	}
-}
-
 main {
-	background-color: var(--main-background);
-	padding-right: 5px;
-	width: 100%;
-	height: calc(100vh - 93px);
-	overflow-y: scroll;
+	flex: 1;
+	min-height: 0;
+	margin-top: 14px;
+	padding: 8px 38px 32px 28px;
 	overflow-x: hidden;
+	overflow-y: scroll;
 }
 
-main::-webkit-scrollbar {
-	width: 10px;
-}
-
-main::-webkit-scrollbar-track {
-	background: var(--main-background);
-}
-
-main::-webkit-scrollbar-thumb {
-	background: var(--main-scroll);
-	border-radius: 4px;
-	width: 6px;
-	padding: 0px 2px;
+#container {
+	max-width: 1500px;
+	margin: 0 auto;
 }
 </style>

@@ -1,16 +1,15 @@
 <template>
 	<div id="home_tab">
-		<h1 class="mb-8 text-5xl">{{ $t('globals.welcome') }}</h1>
-		Version published 07/08/2024, see About section for changelog.
-		<section v-if="!isLoggedIn" ref="notLogged" class="py-6 border-0 border-t border-solid border-grayscale-500">
+		<h1 class="page-title">{{ $t('globals.welcome') }}</h1>
+		<section v-if="!isLoggedIn" ref="notLogged" class="panel">
 			<p id="home_not_logged_text" class="mb-4">{{ $t('home.needTologin') }}</p>
 			<router-link custom v-slot="{ navigate }" class="btn btn-primary" name="button" :to="{ name: 'Settings' }">
 				<button @click="navigate" @keypress.enter="navigate" role="link">{{ $t('home.openSettings') }}</button>
 			</router-link>
 		</section>
 
-		<section v-if="playlists.length" class="py-6 border-0 border-t border-solid border-grayscale-500">
-			<h2 class="mb-6 text-3xl">{{ $t('home.sections.popularPlaylists') }}</h2>
+		<section v-if="playlists.length">
+			<h2 class="section-head">{{ $t('home.sections.popularPlaylists') }}</h2>
 			<div class="release-grid">
 				<router-link
 					v-for="release in playlists"
@@ -38,8 +37,8 @@
 			</div>
 		</section>
 
-		<section v-if="albums.length" class="py-6 border-0 border-t border-solid border-grayscale-500">
-			<h2 class="mb-6 text-3xl">{{ $t('home.sections.popularAlbums') }}</h2>
+		<section v-if="albums.length">
+			<h2 class="section-head">{{ $t('home.sections.popularAlbums') }}</h2>
 			<div class="release-grid">
 				<router-link
 					v-for="release in albums"
@@ -105,5 +104,3 @@ export default {
 	}
 }
 </script>
-
-<style></style>
