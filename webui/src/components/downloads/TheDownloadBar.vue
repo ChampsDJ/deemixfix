@@ -23,6 +23,14 @@
 					<i class="material-icons">folder_open</i>{{ $t('queue.openFolder') }}
 				</button>
 			</header>
+			<div class="queue-actions">
+				<button id="clean_queue" class="btn" :disabled="isEmpty" @click="cleanQueue">
+					<i class="material-icons">clear_all</i>{{ $t('globals.clean_queue_hint') }}
+				</button>
+				<button id="cancel_queue" class="btn" :disabled="isEmpty" @click="cancelQueue">
+					<i class="material-icons">delete_sweep</i>{{ $t('globals.cancel_queue_hint') }}
+				</button>
+			</div>
 
 			<div v-if="isEmpty" class="queue-empty">
 				<div class="queue-empty__bars" aria-hidden="true"><span v-for="n in 5" :key="n"></span></div>
@@ -43,10 +51,6 @@
 						@retry-download="onRetryDownload"
 					/>
 				</div>
-				<footer class="queue-footer">
-					<button id="clean_queue" class="btn" @click="cleanQueue">{{ $t('globals.clean_queue_hint') }}</button>
-					<button id="cancel_queue" class="btn" @click="cancelQueue">{{ $t('globals.cancel_queue_hint') }}</button>
-				</footer>
 			</template>
 		</div>
 	</section>
@@ -519,13 +523,13 @@ export default {
 	overflow-y: auto;
 }
 
-.queue-footer {
+.queue-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 10px;
 }
-.queue-footer .btn {
-	flex: 1;
-	min-width: 0;
+.queue-actions .btn {
+	flex: 1 1 auto;
 	padding: 0 10px;
 }
 </style>

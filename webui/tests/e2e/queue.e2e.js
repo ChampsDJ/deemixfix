@@ -135,3 +135,21 @@ test('slim entries hide the cover, quality tags show the bitrate', async ({ page
   await expect(panel(page).locator('img')).toBeHidden()
   await expect(panel(page)).toContainText('Queue a')
 })
+
+test('the queue buttons are always at the top', async ({ page }) => {
+  const app = await openApp(page, { storage: { downloadTabWidth: '300' } })
+  await page.locator('#toggle_download_tab').click()
+  await page.waitForTimeout(300)
+  const atTop = async () => {
+    for (const id of ['clean_queue', 'cancel_queue']) {
+      const box = await page.locator(`#${id}`).boundingBox()
+      expect(box.y + box.height).toBeLessThan(170)
+      expect(box.x + box.width).toBeLessThanOrEqual(1280)
+    }
+  }
+  await atTop()
+  await expect(page.locator('#clean_queue')).toBeDisabled()
+  for (let i = 0; i < 30; i++) app.push('addedToQueue', queueItem('n' + i))
+  await expect(page.locator('#cancel_queue')).toBeEnabled()
+  await atTop()
+})
