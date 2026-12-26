@@ -7,12 +7,12 @@
 		</header>
 
 		<div class="settings-body">
-			<nav class="settings-nav" :aria-label="$t('settings.title')">
+			<nav ref="nav" class="settings-nav" :aria-label="$t('settings.title')">
 				<button
 					v-for="{ id, label } in sections"
 					:key="id"
 					:aria-current="section === id ? 'true' : null"
-					@click="section = id"
+					@click="openSection(id)"
 				>
 					{{ $t(label) }}
 				</button>
@@ -611,7 +611,7 @@
 							<p class="input-group-text">{{ $t('settings.other.previewVolume') }}</p>
 							<div class="volume">
 								<input v-model.number="modelVolume" max="100" min="0" step="1" type="range" />
-								<span>{{ previewVolume }}%</span>
+								<span class="volume__value">{{ previewVolume }}%</span>
 							</div>
 						</div>
 					</div>
@@ -794,6 +794,15 @@ export default {
 			setSpotifyUserId: 'setSpotifyUserId',
 			refreshSpotifyStatus: 'refreshSpotifyStatus'
 		}),
+		openSection(id) {
+			this.section = id
+
+			// Beside the sections the menu is always in view, so a new one starts at its top.
+			// In a small window the menu scrolls along: leave it under the mouse.
+			if (getComputedStyle(this.$refs.nav).position === 'sticky') {
+				document.getElementById('content').scrollTo(0, 0)
+			}
+		},
 		onTemplateVariableClick(templateName) {
 			copyToClipboard(templateName)
 			toast(`Copied ${templateName} to clipboard!`)
@@ -982,13 +991,14 @@ export default {
 .settings-header {
 	position: sticky;
 	z-index: 6;
-	top: -8px;
+	top: 0;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
 	padding: 8px 0 16px;
 	background: var(--bg);
+	box-shadow: 0 -8px 0 var(--bg); /* covers the padding above the page */
 }
 .settings-header h1 {
 	flex: 1;
@@ -1001,7 +1011,7 @@ export default {
 }
 .settings-nav {
 	position: sticky;
-	top: 66px;
+	top: 62px; /* the height of the header: any more pushes it down, but only beside a taller section */
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
@@ -1109,6 +1119,12 @@ export default {
 	align-items: center;
 	gap: 14px;
 	max-width: 420px;
+}
+.volume__value {
+	flex: none;
+	width: 5ch;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
 }
 
 #logged_in_info {

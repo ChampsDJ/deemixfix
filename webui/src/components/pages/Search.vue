@@ -284,7 +284,7 @@ export default defineComponent({
 				return
 			}
 
-			window.scrollTo(0, 0)
+			document.getElementById('content').scrollTo(0, 0)
 			this.currentTab = newTab
 			lastTab.value = newTab
 		},

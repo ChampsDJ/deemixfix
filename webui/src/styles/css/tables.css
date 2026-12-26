@@ -21,13 +21,18 @@
 .table th.sortable {
 	user-select: none;
 }
-.table th.sort-asc::after {
+/* Every sortable column keeps room for the arrow, so sorting doesn't move the columns */
+.table th.sortable::after {
 	content: ' \25b2';
 	font-size: 0.75em;
+	visibility: hidden;
+}
+.table th.sort-asc::after,
+.table th.sort-desc::after {
+	visibility: visible;
 }
 .table th.sort-desc::after {
 	content: ' \25bc';
-	font-size: 0.75em;
 }
 .table input[type='checkbox'] {
 	display: block;

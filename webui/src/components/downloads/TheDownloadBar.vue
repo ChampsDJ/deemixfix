@@ -39,7 +39,6 @@
 			</div>
 
 			<template v-else>
-				<p v-if="!activeCount" class="queue-idle">{{ $t('queue.nothingToDo') }}</p>
 				<div id="download_list" ref="list" :class="{ slim: isSlim }">
 					<QueueItem
 						v-for="item in queueList"
@@ -51,6 +50,8 @@
 						@retry-download="onRetryDownload"
 					/>
 				</div>
+				<!-- Under the list, so the list stays put when the last download finishes -->
+				<p v-if="!activeCount" class="queue-idle">{{ $t('queue.nothingToDo') }}</p>
 			</template>
 		</div>
 	</section>
@@ -519,8 +520,8 @@ export default {
 	gap: 10px;
 	min-height: 0;
 	margin-right: -10px;
-	padding-right: 10px;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 }
 
 .queue-actions {

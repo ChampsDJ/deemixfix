@@ -235,6 +235,9 @@ export default {
 	background: var(--panel-3);
 	color: var(--ink);
 }
+.download-object > .circle-loader {
+	justify-self: center;
+}
 .queue_done {
 	color: var(--green);
 	justify-self: center;
