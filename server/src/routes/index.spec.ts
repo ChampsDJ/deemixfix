@@ -1,35 +1,27 @@
-import request from 'supertest'
-import { app } from '../app'
+import { createAgent } from '../../tests/utils'
 
 describe('root path requests', () => {
-	it('responds 200 to the GET method', async () => {
-		const result = await request(app).get('/').send()
+	const agent = createAgent()
+
+	it('responds with the page to the GET method', async () => {
+		const result = await agent.get('/')
 
 		expect(result.status).toBe(200)
+		expect(result.text).toContain('<title>deemix</title>')
 	})
 
-	it('responds 404 to the POST method', async () => {
-		const result = await request(app).post('/').send()
-
-		expect(result.status).toBe(404)
+	it.each(['post', 'patch', 'delete'] as const)('responds 404 to the %s method', async method => {
+		expect((await agent[method]('/')).status).toBe(404)
 	})
 
-	it('responds 404 to the PATCH method', async () => {
-		const result = await request(app).patch('/').send()
+	it('responds with the page to the routes of the web UI', async () => {
+		const result = await agent.get('/settings')
 
-		expect(result.status).toBe(404)
+		expect(result.status).toBe(200)
+		expect(result.text).toContain('<title>deemix</title>')
 	})
 
-	it('responds 404 to the DELETE method', async () => {
-		const result = await request(app).delete('/').send()
-
-		expect(result.status).toBe(404)
-	})
-
-	it('redirects to root when a non existing server route is requested', async () => {
-		const result = await request(app).get('/settings').send()
-
-		expect(result.header.location).toBe('/')
-		expect(result.status).toBe(302)
+	it('says so when an API endpoint does not exist', async () => {
+		expect((await agent.get('/api/nope')).body.error).toBe("API endpoint doesn't exist")
 	})
 })

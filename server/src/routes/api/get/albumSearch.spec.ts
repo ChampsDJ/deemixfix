@@ -1,51 +1,44 @@
-import { appSendGet } from '../../../../tests/utils'
+import { createAgent, fakeDeezer } from '../../../../tests/utils'
 
 describe('albumSearch requests', () => {
-	it('should respond 200 to calls with term', async () => {
-		const responseStatusCollector: number[] = []
-		const batchCalls = [
-			'/api/album-search/?term=eminem',
-			'/api/album-search/?term=eminem?start=10',
-			'/api/album-search/?term=eminem?ack=aa',
-			'/api/album-search/?term=eminem?ack=aa?start=10',
-			'/api/album-search/?term=eminem?ack=aa?start=10?nb=34'
-		]
+	const agent = createAgent()
+	let deezer: ReturnType<typeof fakeDeezer>
 
-		for (const uri of batchCalls) {
-			responseStatusCollector.push((await appSendGet(uri)).status)
+	beforeEach(() => {
+		deezer = fakeDeezer()
+	})
+
+	it.each([
+		['?term=eminem', 0, 30],
+		['?term=eminem&start=10', 10, 30],
+		['?term=eminem&ack=aa', 0, 30],
+		['?term=eminem&ack=aa&start=10&nb=34', 10, 34]
+	])('should search with %s', async (query, index, limit) => {
+		const res = await agent.get(`/api/album-search/${query}`)
+
+		expect(res.status).toBe(200)
+		expect(deezer.searchMusic).toHaveBeenCalledWith('eminem', 'ALBUM', { index, limit })
+	})
+
+	it.each(['', '?term=', '?term=%20', '?start=10', '?ack=aa&start=10&nb=34'])(
+		'should respond 400 to calls without term (%s)',
+		async query => {
+			const res = await agent.get(`/api/album-search/${query}`)
+
+			expect(res.status).toBe(400)
+			expect(deezer.searchMusic).not.toHaveBeenCalled()
 		}
+	)
 
-		expect(responseStatusCollector).toMatchObject(new Array(batchCalls.length).fill(200))
-		expect(responseStatusCollector).toMatchObject(new Array(responseStatusCollector.length).fill(200))
-	})
+	it('should respond with the details of the albums', async () => {
+		const res = await agent.get('/api/album-search/?term=eminem')
 
-	it('should respond 400 to calls without term', async () => {
-		const responseStatusCollector: number[] = []
-		const batchCalls = [
-			'/api/album-search/',
-			'/api/album-search/?start=10',
-			'/api/album-search/?ack=aa',
-			'/api/album-search/?ack=aa?start=10',
-			'/api/album-search/?ack=aa?start=10?nb=34'
-		]
-
-		for (const uri of batchCalls) {
-			responseStatusCollector.push((await appSendGet(uri)).status)
-		}
-
-		expect(responseStatusCollector).toMatchObject(new Array(responseStatusCollector.length).fill(400))
-	})
-
-	it('should respond the desired search result', async () => {
-		const res = (await appSendGet('/api/album-search/?term=eminem')).body
-
-		expect(res.data.data.length).not.toBe(0)
-	})
-
-	// TODO Understand whic should be the correct response
-	it.skip('should respond the desired search result with a start parameter', async () => {
-		const res = (await appSendGet('/api/album-search/?term=eminem?start=10')).body
-
-		expect(res.data.data.length).not.toBe(0)
+		expect(res.body).toEqual({
+			data: [
+				{ ALB_ID: '1', DURATION: 150, NUMBER_TRACK: 2, LINK: 'https://deezer.com/album/1' },
+				{ ALB_ID: '2', DURATION: 150, NUMBER_TRACK: 2, LINK: 'https://deezer.com/album/2' }
+			],
+			total: 2
+		})
 	})
 })

@@ -45,22 +45,18 @@ const handler: RequestHandler<{}, {}, RawLoginArlBody, {}> = async (req, res, _)
 
 	let response
 
-	if (process.env.NODE_ENV !== 'test') {
-		if (!dz.logged_in) {
-			try {
-				response = await dz.login_via_arl(...loginParams)
-			} catch (e) {
-				logger.error(e)
-				response = false
-			}
-			response = response ? 1 : 0
-		} else {
-			response = LoginStatus.ALREADY_LOGGED
+	if (!dz.logged_in) {
+		try {
+			response = await dz.login_via_arl(...loginParams)
+		} catch (e) {
+			logger.error(e)
+			response = false
 		}
+		response = response ? 1 : 0
 	} else {
-		const testDz = new Deezer()
-		response = await testDz.login_via_arl(...loginParams)
+		response = LoginStatus.ALREADY_LOGGED
 	}
+
 	if (response === LoginStatus.FAILED) sessionDZ[req.session.id] = new Deezer()
 	if (!(await deemix.isDeezerAvailable())) response = LoginStatus.NOT_AVAILABLE
 	const returnValue = {
