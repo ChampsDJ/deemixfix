@@ -7,6 +7,8 @@ const {
 // the ipcRenderer without exposing the entire object
 contextBridge.exposeInMainWorld(
   'api', {
+    checkForUpdates: () => ipcRenderer.invoke('checkForUpdates'),
+    installUpdate: () => ipcRenderer.invoke('installUpdate'),
     send: (channel, data) => {
       // whitelist channels
       const validChannels = ['openDownloadsFolder', 'selectDownloadFolder']
@@ -15,7 +17,7 @@ contextBridge.exposeInMainWorld(
       }
     },
     receive: (channel, func) => {
-      const validChannels = ['downloadFolderSelected']
+      const validChannels = ['downloadFolderSelected', 'updateProgress']
       if (validChannels.includes(channel)) {
         // Deliberately strip event as it includes `sender`
         ipcRenderer.on(channel, (event, ...args) => func(...args))

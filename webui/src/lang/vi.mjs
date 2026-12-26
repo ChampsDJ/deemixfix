@@ -35,13 +35,11 @@ const vi = {
       usefulLinks: 'Link hữu dụng',
       bugReports: 'Báo lỗi',
       contributing: 'Đóng góp',
-      donations: 'Quyên góp',
       license: 'Bằng phép'
     },
     subtitles: {
       bugReports: 'Bạn thấy có gì đó không hoạt động trong deemix? Xin hãy báo với chúng tôi!',
       contributing: 'Bạn muốn đóng góp cho dự án này? Bạn có thể làm điều đó với nhiều cách khác nhau!',
-      donations: 'Bạn muốn ủng hộ kinh phí? Bạn có thể quyên góp tại đây!'
     },
     usesLibrary:
    'Ứng dụng này sử dụng thư viện <strong>deemix</strong>, bạn có thể dùng nó để tạo một UI riêng cho deemix.',
@@ -74,8 +72,6 @@ const vi = {
       text: 'Nếu bạn biết Vue.js (JavaScript), HTML hoặc CSS, bạn có thể góp phần phát triển {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'Bạn nên nhớ rằng <strong>đây là một dự án phi lợi nhuận</strong> và <strong>bạn nên ủng hộ những Nghệ sĩ yêu thích của bạn</strong> trước khi ủng hộ nhà phát triển.',
-    notObligated: 'Đừng nghĩ rằng bạn phải đóng góp tiền, tôi vẫn sẽ rất biết ơn bạn!',
     lincensedUnder: {
       text: 'Dự án này được cấp phép bởi {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

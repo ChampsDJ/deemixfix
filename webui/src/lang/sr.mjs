@@ -59,13 +59,11 @@ const sr = {
       usefulLinks: 'Корисни линкови',
       bugReports: 'Пријављивање грешака',
       contributing: 'Доприноси',
-      donations: 'Донације',
       license: 'Лиценца'
     },
     subtitles: {
       bugReports: 'Да ли нешто не ради у deemix-у? Обавестите нас!',
       contributing: 'Желите да допринесете овом пројекту? Постоји више начина да то урадите!',
-      donations: 'Желите да допринесете новчано? Можете да нам донирате!'
     },
     usesLibrary:
    'Ова апликација користи <strong>deemix</strong> библиотеку, коју можете да користите да направите свој кориснички интерфејс за deemix.',
@@ -98,8 +96,6 @@ const sr = {
       text: 'Ако знате Vue.js (JavaScript), HTML или CSS, можете да допринесете {webui}-у.',
       webui: 'WebUI'
     },
-    itsFree: 'Имајте на уму да је ово <strong>бесплатни пројекат</strong> и да би требало да <strong>подржите извођаче које волите</strong> пре него да подржите програмере.',
-    notObligated: 'Не осећајте обавезу да донирате, свакако вас ценим!',
     lincensedUnder: {
       text: 'Ова апликација је објављена под лиценцом {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

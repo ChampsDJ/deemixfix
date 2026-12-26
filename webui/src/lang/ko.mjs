@@ -59,13 +59,11 @@ const ko = {
       usefulLinks: '유용한 링크',
       bugReports: '버그 제보',
       contributing: '기여자',
-      donations: '후원',
       license: '이용정책'
     },
     subtitles: {
       bugReports: '무언가 안되는 것이 있다고요? 말해주세요!',
       contributing: '이 프로젝트에 기여하고 싶다고요? 어렵지 않아요!',
-      donations: '금전적으로 지원하고 싶다고요? 후원하세요!'
     },
     usesLibrary:
    '이 프로그램은 <strong>deemix</strong> 라이브러리를 사용합니다, 해당 라이브러리로 자신만의 deemix를 만들 수 있습니다.',
@@ -98,8 +96,6 @@ const ko = {
       text: '만약 당신이 Vue.js (JavaScript), HTML 또는 CSS 개발자라면 {webui}에 도움을 주세요.',
       webui: 'WebUI'
     },
-    itsFree: '사용하기 전에 이 프로그램이 <strong>무료 프로젝트</strong>이고 개발자를 지원하기 전에 <strong>예술가들</strong>을 먼저 지원해야 함을 기억하세요.',
-    notObligated: '기부는 프로젝트를 지속할 수 있는 동력이 됩니다!',
     lincensedUnder: {
       text: '이 작업이 요구하고 있는 라이센스는 아래와 같습니다 {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

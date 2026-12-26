@@ -51,13 +51,11 @@ const fil = {
       usefulLinks: 'Nakatutulong na mga Link',
       bugReports: 'Report sa Bug',
       contributing: 'Pagtulong',
-      donations: 'Mga donasiyon',
       license: 'Lisensiya'
     },
     subtitles: {
       bugReports: 'Meron bang hindi gumagana sa deemix? Ipaalam mo sa amin!',
       contributing: 'Gusto mo bang tumulong sa proyektong ito? Pwede mong gawin iyan sa maraming paraan!',
-      donations: 'Gusto mo bang tumulong sa pamamagitan ng pera? Pwede kang magbigay ng donasiyon!'
     },
     usesLibrary: 'Ang app na ito ay gumagamit ng library galing sa <strong>deemix</strong>, na kung saan ay pwede mong gamitin para gumawa ng sarili mong UI ng deemix.',
     thanks: 'Salamat kay <strong>rtonno</strong>, <strong>uhwot</strong> at <strong>lollilol</strong> sa pagtulong sa akin para sa proyektong ito at kay <strong>BasCurtiz</strong> sa paggawa ng icon.',
@@ -89,8 +87,6 @@ const fil = {
       text: 'Kung may alam ka sa Vue.js (JavaScript), HTML o kaya CSS, maaari kang sumali at tumulong dito sa {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'Lagi mong tandaang <strong>ang proyektong ito ay libre</strong> at <strong>suportuhanmuna ang minamahal ninyong mga artist</strong> bago ang mga developer.',
-    notObligated: 'Huwag mong pilitin ang sarili para mag-donate, Naiintindihan ka namin!',
     lincensedUnder: {
       text: 'Ang aktibidad na ito ay lisensiyado sa {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

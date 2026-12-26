@@ -63,13 +63,11 @@ const pt_br = {
       usefulLinks: 'Links úteis',
       bugReports: 'Reportar bugs',
       contributing: 'Contribuições',
-      donations: 'Doações',
       license: 'Licença'
     },
     subtitles: {
       bugReports: 'Algo não funcionando no deemix? Nos diga!',
       contributing: 'Você quer contribuir para este projeto? Você pode fazer isso de diferentes maneiras!',
-      donations: 'Você quer contribuir monetariamente? Você pode fazer uma doação!'
     },
     usesLibrary:
    'Esse app usa a biblioteca do <strong>deemix</strong>, no qual você pode usar para criar sua própria UI para o deemix',
@@ -103,8 +101,6 @@ const pt_br = {
       text: 'Se você souber Vue.js (JavaScript), HTML ou CSS você pode contribuir para o {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'Lembre-se que <strong>este projeto é livre</strong> e <strong>você deve dar suporte aos artistas que você ama</strong> antes de dar suporte aos desenvolvedores.',
-    notObligated: 'Não se sinta na obrigação de doar, eu agradeço de qualquer maneira!',
     lincensedUnder: {
       text: 'Esse é um projeto licenciado através da {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

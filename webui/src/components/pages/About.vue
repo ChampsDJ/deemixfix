@@ -18,12 +18,17 @@
 				<span>{{ current || $t('about.updates.versionNotAvailable') }}</span>
 			</li>
 			<li>{{ $t('about.updates.deemixVersion') }}: {{ deemixVersion }}</li>
-			<i18n path="about.updates.updateAvailable" tag="li" v-if="updateAvailable && latest">
-				<template #version>
-					<a href="https://t.me/DeemixFix" target="_blank">{{ latest }}</a>
-				</template>
-			</i18n>
 		</ul>
+
+		<div v-if="canUpdate" class="update">
+			<button v-if="updateAvailable && canInstall" class="btn btn-primary" :disabled="isInstalling" @click="installUpdate">
+				<i class="material-icons">browser_updated</i>{{ $t('about.updates.install') }}
+			</button>
+			<button v-else class="btn" :disabled="isChecking" @click="checkForUpdates">
+				<i class="material-icons">sync</i>{{ $t('about.updates.check') }}
+			</button>
+			<p class="update__status" :class="{ 'update__status--error': updateError }" role="status">{{ updateStatus }}</p>
+		</div>
 
 		<ul>
 			<li v-html="$t('about.usesLibrary')"></li>
@@ -42,82 +47,8 @@
 			- The download queue slides out when you add something<br>
 			- Settings are grouped, so there is less to scroll<br>
 			- Faster playlists, queue and album pages<br>
-			<br>
-			<h3>08/08/2024</h3>
-			- Icon colors<br>
-			- Created <a target="_blank" href="https://t.me/DeemixFix"> Releases Channel </a>Subscribe for
-			updates, changelog and Builds.<br>
-			- Contributions to developer accepted (all debit and credit cards):<a target="_blank"
-				href="https://revolut.me/michelf9a"> Revolut Me </a><br>
-			<br>
-			<h3>07/08/2024</h3>
-			- Restored "Spotify Username" field in Settings, Other, Spotify features.<br>
-			- Fix for crash when fetching empty Spotify Playlists or without thumbnail image.<br>
-			- New feature! Added the possibility to insert a list of spotify users instead, separated by commas or
-			spaces.<br><br>
-			How it works:<br>
-			Add a list of comma or space separated Spotify user IDs to "follow".<br>
-			All the public playlists by the listed users will be displayed in the Favorites section. A user ID is the part
-			that comes after 'https://open.spotify.com/user/' and can be a set of alphanumeric characters or a profile name,
-			especially for record labels. You can also insert your own Spotify username ID as before.<br>
-			<br>
-			<h3>02/08/2024</h3>
-			- Removed outdated linters and formatters<br>
-			- Few fixes in API ts types<br>
-			- Removed Spotify UserName requirement and instructions from settings<br>
-			<br>
-			<h3>31/07/2024</h3>
-			- Reverted to spotify-web-api-node<br>
-			- Fixed (again) the Buffer method in spotify-web-api-node<br>
-			<br>
-			<h3>26/07/2024</h3>
-			- Moved all scripts to pnpm<br>
-			- Fixed a few dependencies<br>
-			- Incorporated spotify-web-api-node-plus as local dependency<br>
-			- Replaced dateformat with date-fns<br>
-			<br>
-			<h3>25/07/2024</h3>
-			- Moved to spotify-web-api-node-plus<br>
-			- Amended spotify-web-api-node-plus Buffer() outdated syntax<br>
-			- Incorporated deemix.js as submodule<br>
-			- Fixed wrong API error displayed when track unavailable on Deezer<br>
-			- Removed bug report section in About<br>
-			- Removed reference to subreddit in About, now pointing to Telegram<br>
-			<br>
-			<h3>23/07/2024</h3>
-			- Fixed wrong API check for Deezer APIs<br>
-			- Removed email/password login (for now) to avoid confusion<br>
-			- Fixed search field background in day mode<br>
-			<br>
-			<h3>22/07/2024 - part2</h3>
-			- Added Dev branch<br>
-			- Rebased on RemixDev original project to maintain all commit history<br>
-			<br>
-			<h3>22/07/2024 - part1</h3>
-			- Fixed warning "Failed to make bytecode node20-x64 for file dateformat.js" during build phase<br>
-			- Removed server/dist/app.js and webui/public/js/bundle.js from repo, should not be tracked<br>
-			- Changelog improvements<br>
-			<br>
-			<h3>22/07/2024</h3>
-			- Fixed update check, it now correctly notifies for new versions on GDrive<br>
-			<br>
-			<h3>21/07/2024</h3>
-			- converted a lot of JS files to ES6<br>
-			- removed tabs<br>
-			- Modified About section<br>
-			- Added working Paypal link for contributions<br>
-			- Published on Gitlab Repo<br>
-			<br>
-			<h3>18/07/2024</h3>
-			- Initial sync, JS formatting via Standard-JS for all project files<br>
-			- Fixed download playlist from Spotify<br>
-			- Created local dependency "deemix 3.6.15', no longer from NPM, added Uh Wot fix<br>
-			- Created local dependency "spotify-web-api-node 5.04", no longer from NPM, fixed formatting and moved to ES6<br>
-			- Fixed alloc buffer security issue in spotify-web-api-node, was outputting error in server versions<br>
-			- Fixed logger errors<br>
-			- Upgraded a few dependencies<br>
-			- Replaced pkg with yaopkg<br>
-			- updated build scripts, removed Production build for now, the DEV build works fine<br>
+			- Updates install from this page, and the taskbar pin stays<br>
+			- The settings menu, tables and queue no longer jump around as you click<br>
 		</ul>
 
 		<h2>{{ $t('about.titles.usefulLinks') }}</h2>
@@ -125,68 +56,6 @@
 			<li>
 				<a href="https://gitlab.com/deeplydrumming/DeemixFix" target="_blank"> 💻 {{ $t('about.officialWebuiRepo') }}
 				</a><br>
-				<a href="https://t.me/DeemixFix" target="_blank">
-					💻 Builds
-				</a><br>
-			</li>
-		</ul>
-
-		<h2>
-			{{ $t('about.titles.bugReports') }}
-			<span class="subheading">
-				{{ $t('about.subtitles.bugReports') }}
-			</span>
-		</h2>
-		<ul>
-			<i18n path="about.questions.text" tag="li">
-				<template #telegram>
-					<a href="https://t.me/deemixcommunity" target="_blank">{{ $t('about.questions.telegram') }}</a>
-				</template>
-			</i18n>
-			<!-- <li>
-				{{ $t('about.beforeReporting') }}
-			</li>
-			<li v-html="$t('about.beSure')"></li>
-			<li>
-				{{ $t('about.duplicateReports') }}
-			</li>
-			<li v-html="$t('about.dontOpenIssues')"></li> -->
-		</ul>
-
-		<h2>
-			{{ $t('about.titles.contributing') }}
-			<span class="subheading">
-				{{ $t('about.subtitles.contributing') }}
-			</span>
-		</h2>
-		<ul>
-			<!-- 			<li>
-				{{ $t('about.acceptFeatures') }}
-			</li> -->
-			<i18n path="about.contributeWebUI.text" tag="li">
-				<template #webui>
-					<span>{{ $t('about.contributeWebUI.webui') }}</span>
-				</template>
-			</i18n>
-		</ul>
-
-		<h2>
-			{{ $t('about.titles.donations') }}
-			<span class="subheading">
-				{{ $t('about.subtitles.donations') }}
-			</span>
-		</h2>
-		<ul>
-			<li v-html="$t('about.itsFree')"></li>
-			<li>
-				{{ $t('about.notObligated') }}
-			</li>
-		</ul>
-		<ul>
-			<li>
-				<!-- <i v-html="paypal" /> -->
-				<strong>Revolut (all debit and credit cards accepted)</strong>
-				<a href="https://revolut.me/michelf9a" target="_blank">Contribute</a>
 			</li>
 		</ul>
 
@@ -208,41 +77,86 @@
 </template>
 
 <script>
-import { computed, defineComponent, onMounted, reactive, toRefs } from '@vue/composition-api'
+import { mapGetters } from 'vuex'
 
 import { useOnline } from '@/use/online'
 
-export default defineComponent({
-	setup(_, ctx) {
-		const state = reactive({
-			current: null,
-			latest: null,
-			updateAvailable: false,
-			deemixVersion: null
-		})
+export default {
+	setup() {
 		const { isOnline } = useOnline()
 
-		function initUpdate(appInfo) {
-			const { currentCommit, latestCommit, updateAvailable, deemixVersion } = appInfo
-
-			state.current = currentCommit
-			state.latest = latestCommit
-			state.updateAvailable = updateAvailable
-			state.deemixVersion = deemixVersion
+		return { isOnline }
+	},
+	data: () => ({
+		// Only the desktop app can update itself, not the page opened in a browser
+		canUpdate: !!window.api,
+		canInstall: false,
+		hasChecked: false,
+		isChecking: false,
+		isInstalling: false,
+		progress: 0,
+		updateError: ''
+	}),
+	computed: {
+		...mapGetters(['getAppInfo']),
+		current() {
+			return this.getAppInfo.currentCommit
+		},
+		latest() {
+			return this.getAppInfo.latestCommit
+		},
+		updateAvailable() {
+			return this.getAppInfo.updateAvailable
+		},
+		deemixVersion() {
+			return this.getAppInfo.deemixVersion
+		},
+		updateStatus() {
+			if (this.updateError) return this.updateError
+			if (this.isChecking) return this.$t('toasts.checkingUpdates')
+			if (this.isInstalling) {
+				return this.progress < 100 ? this.$t('about.updates.downloading', { n: this.progress }) : this.$t('about.updates.installing')
+			}
+			if (this.updateAvailable) return this.$t('about.updates.updateAvailable', { version: this.latest })
+			return this.hasChecked ? this.$t('toasts.noUpdateAvailable') : ''
 		}
+	},
+	mounted() {
+		if (!this.canUpdate) return
 
-		const getAppInfo = computed(() => ctx.root.$store.getters.getAppInfo)
-
-		onMounted(() => {
-			initUpdate(getAppInfo.value)
+		window.api.receive('updateProgress', percent => {
+			this.progress = percent
 		})
+		this.checkForUpdates()
+	},
+	methods: {
+		async checkForUpdates() {
+			this.isChecking = true
+			this.updateError = ''
 
-		return {
-			...toRefs(state),
-			isOnline
+			const { error, canInstall, ...info } = await window.api.checkForUpdates()
+
+			this.isChecking = false
+			this.updateError = error || ''
+			if (error) return
+
+			this.hasChecked = true
+			this.canInstall = canInstall
+			this.$store.dispatch('setUpdateInfo', info)
+		},
+		async installUpdate() {
+			this.progress = 0
+			this.updateError = ''
+			this.isInstalling = true
+
+			// When all goes well the app closes here, and the installer opens the new one
+			const { error } = await window.api.installUpdate()
+
+			this.isInstalling = false
+			this.updateError = error || ''
 		}
 	}
-})
+}
 </script>
 
 <style scoped>
@@ -273,9 +187,19 @@ i::v-deep svg {
 	width: 20px;
 	fill: currentColor;
 }
-.subheading {
-	color: var(--ink-faint);
-	font: 400 14px var(--font-body);
+.update {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	margin-bottom: 16px;
+}
+.update__status {
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+.update__status--error {
+	color: var(--red);
 }
 .app-status {
 	display: inline-flex;

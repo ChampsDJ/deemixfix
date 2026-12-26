@@ -10,6 +10,8 @@ const argv = yargs(hideBin(process.argv)).options({
   host: { type: 'string', default: '127.0.0.1' },
   dev: { type: 'boolean', default: false }
 }).argv
+const updater = require('./updater')
+const { version } = require('./package.json')
 const { DeemixServer } = require('./server/dist/app.js')
 
 const PORT = process.env.DEEMIX_SERVER_PORT || argv.port
@@ -92,6 +94,39 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
+  }
+})
+
+// Only the installed Windows app can replace itself
+const canInstallUpdates = app.isPackaged && process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE
+let isInstallingUpdate = false
+
+// Errors go back as text: Electron would wrap a thrown one in its own wording
+ipcMain.handle('checkForUpdates', async () => {
+  try {
+    const latest = await updater.getLatest()
+    return { latestCommit: latest.version, updateAvailable: updater.isNewer(latest.version, version), canInstall: canInstallUpdates }
+  } catch (error) {
+    return { error: error.message }
+  }
+})
+
+ipcMain.handle('installUpdate', async () => {
+  if (!canInstallUpdates || isInstallingUpdate) return {}
+  isInstallingUpdate = true
+  try {
+    const latest = await updater.getLatest()
+    if (!updater.isNewer(latest.version, version)) return {}
+    const file = await updater.download(latest, path.join(app.getPath('temp'), 'deemix-gui-update'), percent => {
+      if (!win.isDestroyed()) win.webContents.send('updateProgress', percent)
+    })
+    await updater.launchInstaller(file)
+    app.quit()
+    return {}
+  } catch (error) {
+    return { error: error.message }
+  } finally {
+    isInstallingUpdate = false
   }
 })
 

@@ -51,13 +51,11 @@ const pl = {
       usefulLinks: 'Przydatne linki',
       bugReports: 'Zgłoszenia błędów',
       contributing: 'Wkład',
-      donations: 'Dotacje',
       license: 'Licencja'
     },
     subtitles: {
       bugReports: 'Czy deemix działa inaczej niż powinien? Powiedz nam!',
       contributing: 'Chcesz pomóc w tym projekcie? Możesz to zrobić na wiele sposobów!',
-      donations: 'Chcesz pomóc finansowo? Możesz nas wesprzeć!'
     },
     usesLibrary:
    'Ten program używa biblioteki <strong>deemix</strong>, której możesz użyć do stworzenia własnego interfejsu użytkownika',
@@ -90,8 +88,6 @@ const pl = {
       text: 'Jeżeli znasz Vue.js (JavaScript), HTML lub CSS, możesz pomóc w {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'Pamiętaj, że <strong>ten projekt jest darmowy</strong> i <strong>powinieneś wspierać artystów</strong> przed twórcami aplikacji.',
-    notObligated: 'Nie czuj potrzeby płacenia, i tak cię doceniam!',
     lincensedUnder: {
       text: 'Ten projekt jest chroniony licencją {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

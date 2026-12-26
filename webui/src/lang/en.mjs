@@ -59,19 +59,21 @@ const en = {
       currentWebuiVersion: 'Current WebUI Version',
       versionNotAvailable: 'N/A',
       updateAvailable: 'You\'re not running the latest version available: {version}',
-      deemixVersion: 'deemix lib version'
+      deemixVersion: 'deemix lib version',
+      check: 'Check for updates',
+      install: 'Update and restart',
+      downloading: 'Downloading the update... {n}%',
+      installing: 'Installing. Windows will ask for permission, then the app restarts.'
     },
     titles: {
       usefulLinks: 'Useful Links',
       bugReports: 'Bug Reports',
       contributing: 'Contributing',
-      donations: 'Donations',
       license: 'License'
     },
     subtitles: {
       bugReports: "Is there something that isn't working in deemix? Tell us!",
       contributing: 'You want to contribute to this project? You can do it in different ways!',
-      donations: 'You want to contribute monetarily? You could make a donation!'
     },
     usesLibrary: 'This app uses the <strong>deemix</strong> library, which you can use to make your own UI for deemix.',
     thanks: 'Thanks to <strong>rtonno</strong>, <strong>uhwot</strong> and <strong>lollilol</strong> for helping me with this project and to <strong>BasCurtiz</strong> for making the icon.',
@@ -104,8 +106,6 @@ const en = {
       text: 'If you know Vue.js (JavaScript), HTML or CSS you could contribute to the {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'You should remember that <strong>this is a free project</strong> and <strong>you should support the artists you love</strong> before supporting the developers.',
-    notObligated: 'Don\'t feel obligated to donate, I appreciate you anyway!',
     lincensedUnder: {
       text: 'This work is licensed under the {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

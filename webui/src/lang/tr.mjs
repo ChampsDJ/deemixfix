@@ -35,13 +35,11 @@ const tr = {
       usefulLinks: 'Yararlı Bağlantılar',
       bugReports: 'Hata Raporları',
       contributing: 'Katkı Sağlayanlar',
-      donations: 'Bağışlar',
       license: 'Lisans'
     },
     subtitles: {
       bugReports: "Deemix'te çalışmayan bir şey mi var?, Bize bildirin!",
       contributing: 'Projeye katkı sağlamak mı istiyorsun? Farklı yollardan sağlayabilirsin!',
-      donations: 'Bütçe yardımı mı yapmak istiyorsun? Bağış yapabilirsin!'
     },
     usesLibrary:
    '<strong>deemix</strong> kendi kullanıcı arabiriminizi oluşturabileceğiniz, kendine özgü kütüphanesini kullanıyor.',
@@ -74,8 +72,6 @@ const tr = {
       text: 'Eğer Vue.js (JavaScript), HTML veya CSS biliyorsan, {webui}.',
       webui: 'Web Kullanıcı Arayüzüne katkıda bulanabilirsin'
     },
-    itsFree: 'Bunun <strong>ücretsiz bir proje olduğunu</strong> ve <strong>geliştiricilerden önce</strong> sevdiğiniz sanatçıları desteklemeniz gerektiğini unutmayın.',
-    notObligated: 'Kendinizi bağış yapmak zorunda hissetmeyin!, Sizi her halinizle seviyorum!',
     lincensedUnder: {
       text: 'Bu çalışma lisanslıdır: {gpl3}.',
       gpl3: 'GNU General Public License 3.0'

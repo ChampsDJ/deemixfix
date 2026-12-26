@@ -101,9 +101,13 @@ async function startApp () {
     loggedIn({ status: 3, user: connectResponse.currentUser, arl })
   }
 
-  if (connectResponse.checkForUpdates) {
+  if (connectResponse.checkForUpdates && window.api) {
     toast(i18n.t('toasts.checkingUpdates'), 'loading', false, 'updates-toast')
-    const updates = await fetchData('checkForUpdates')
+    const updates = await window.api.checkForUpdates()
+    if (updates.error) {
+      toast(updates.error, 'error', true, 'updates-toast')
+      return
+    }
     store.dispatch('setUpdateInfo', updates).catch(console.error)
     if (updates.updateAvailable) {
       toast(i18n.t('toasts.updateAvailable'), 'browser_updated', true, 'updates-toast')

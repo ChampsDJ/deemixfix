@@ -37,7 +37,6 @@ export class DeemixApp {
 	currentJob: any
 
 	deezerAvailable: string | null
-	latestVersion: string | null
 
 	plugins: any
 	settings: any
@@ -56,7 +55,6 @@ export class DeemixApp {
 			spotify: new deemix.plugins.spotify()
 		}
 		this.deezerAvailable = null
-		this.latestVersion = null
 		this.listener = listener
 
 		this.plugins.spotify.setup()
@@ -83,61 +81,6 @@ export class DeemixApp {
 			this.deezerAvailable = title !== 'Deezer will soon be available in your country.' ? 'yes' : 'no'
 		}
 		return this.deezerAvailable
-	}
-
-	async getLatestVersion(force = false): Promise<string | null> {
-		if ((this.latestVersion === null || force) && !this.settings.disableUpdateCheck) {
-			let response
-			try {
-				response = await got.get('https://gitlab.com/deeplydrumming/DeemixFix/-/raw/main/latest.txt', {
-					https: {
-						rejectUnauthorized: false
-					}
-				})
-			} catch (e) {
-				logger.error(e)
-				this.latestVersion = 'NotFound'
-				return this.latestVersion
-			}
-			this.latestVersion = response.body.trim()
-		}
-		return this.latestVersion
-	}
-
-	parseVersion(version: string | null): any {
-		if (version === null || version === 'continuous' || version === 'NotFound') return null
-		try {
-			const matchResult = version.match(/(\d+)\.(\d+)\.(\d+)-r(\d+)\.(.+)/) || []
-			return {
-				year: parseInt(matchResult[1]),
-				month: parseInt(matchResult[2]),
-				day: parseInt(matchResult[3]),
-				revision: parseInt(matchResult[4]),
-				commit: matchResult[5] || ''
-			}
-		} catch (e) {
-			logger.error(e)
-			return null
-		}
-	}
-
-	isUpdateAvailable(): boolean {
-		const currentVersionObj: any = this.parseVersion(currentVersion)
-		const latestVersionObj: any = this.parseVersion(this.latestVersion)
-		if (currentVersionObj === null || latestVersionObj === null) return false
-		if (latestVersionObj.year > currentVersionObj.year) return true
-		let sameDate = latestVersionObj.year === currentVersionObj.year
-		if (sameDate && latestVersionObj.month > currentVersionObj.month) return true
-		sameDate = sameDate && latestVersionObj.month === currentVersionObj.month
-		if (sameDate && latestVersionObj.day > currentVersionObj.day) return true
-		sameDate = sameDate && latestVersionObj.day === currentVersionObj.day
-		if (sameDate && latestVersionObj.revision > currentVersionObj.revision) return true
-		if (
-			latestVersionObj.revision === currentVersionObj.revision &&
-			latestVersionObj.commit !== currentVersionObj.commit
-		)
-			return true
-		return false
 	}
 
 	getSettings(): any {

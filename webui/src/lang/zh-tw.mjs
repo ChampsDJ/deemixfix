@@ -59,13 +59,11 @@ const zh_tw = {
       usefulLinks: '實用連結',
       bugReports: '錯誤報告',
       contributing: '貢獻',
-      donations: '贊助',
       license: '使用許可'
     },
     subtitles: {
       bugReports: '使用 deemix 時，遇到了什麼問題嗎？歡迎回報錯誤！',
       contributing: '您想替這個專案提出貢獻嗎？您可以透過許多不同的方式來幫忙！',
-      donations: '您想要捐款嗎？可以贊助我們！'
     },
     usesLibrary: '本程式基於 <strong>deemix</strong> 函示庫。您可以使用該函示庫來製作自己的前端。',
     thanks: '感謝 <strong>rtonno</strong>、<strong>uhwot</strong> 及 <strong>lollilol</strong> 對於本專案的貢獻，另外也感謝 <strong>BasCurtiz</strong> 幫忙製作本專案的圖示',
@@ -97,8 +95,6 @@ const zh_tw = {
       text: '如果你熟悉 Vue.js（JavaScript）、HTML 或 CSS，你也可以參與 {webui} 前端的貢獻。',
       webui: 'WebUI'
     },
-    itsFree: '記得，<strong>這是一個免費的專案</strong>，<strong>在支持開發人員之前，應該先支持你喜歡的歌手或藝人</ strong>。',
-    notObligated: '別認為你有義務捐款，無論如何我們都感謝您！',
     lincensedUnder: {
       text: '本作品使用 {gpl3} 許可授權。',
       gpl3: 'GNU General Public License 3.0'

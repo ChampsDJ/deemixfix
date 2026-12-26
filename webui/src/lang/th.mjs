@@ -59,13 +59,11 @@ const th = {
       usefulLinks: 'ลิงก์ที่มีประโยชน์',
       bugReports: 'รายงานบั๊ก',
       contributing: 'การมีส่วนร่วม',
-      donations: 'การบริจาค',
       license: 'สัญญาอนุญาต'
     },
     subtitles: {
       bugReports: 'มีบางอย่างใน deemix ที่ใช้งานไม่ได้หรือ บอกเราสิ!',
       contributing: 'คุณต้องการมีส่วนร่วมในโครงการนี้หรือไม่? คุณสามารถทำได้หลายวิธี!',
-      donations: 'หากคุณต้องการมีส่วนช่วยเหลือด้านการเงิน? คุณสามารถบริจาคได้!'
     },
     usesLibrary: 'แอปนี้ใช้ไลบรารี <strong>deemix</strong> ซึ่งคุณสามารถใช้เพื่อสร้าง UI ของคุณเองสำหรับ deemix',
     thanks: 'ขอขอบคุณ <strong>rtonno</strong>, <strong>uhwot</strong> และ <strong>lolililol</strong> ที่ช่วยเหลือผมในโครงการนี้และ <strong>BasCurtiz</strong> ที่ช่วยทำไอคอนแอป',
@@ -97,8 +95,6 @@ const th = {
       text: 'หากคุณถนัดภาษา Vue.js (JavaScript), HTML หรือ CSS คุณสามารถมีส่วนร่วมในการพัฒนา {webui} ได้',
       webui: 'WebUI'
     },
-    itsFree: 'พึงระลึกเสมอว่า <strong>นี่เป็นโปรเจ็กต์ฟรี</strong>และ<strong>คุณควรสนับสนุนศิลปินที่คุณรัก</strong> ก่อนที่จะสนับสนุนนักพัฒนาโปรแกรมนี้',
-    notObligated: 'อย่ารู้สึกว่าโดนบังคับให้บริจาค ยังไงก็เราก็ขอขอบคุณ!',
     lincensedUnder: {
       text: 'ผลงานนี้ใช้{gpl3}.',
       gpl3: 'สัญญาอนุญาตสาธารณะทั่วไปของกนู 3.0'

@@ -35,13 +35,11 @@ const id = {
       usefulLinks: 'Tautan Berguna',
       bugReports: 'Laporan Kesalahan',
       contributing: 'Kontirbutor',
-      donations: 'Donasi',
       license: 'Lisensi'
     },
     subtitles: {
       bugReports: 'Ada yang tidak bekerja dengan baik di deemix? Beri tahu kami!',
       contributing: 'Mau kontribusi dalam proyek ini? Kamu bisa lakukan dengan banyak hal!',
-      donations: 'Mau kontribusi secara finansial? Kamu bisa beri donasi!'
     },
     usesLibrary:
    'Aplikasi ini menggunakan pustaka <strong>deemix</strong>, yang bisa kamu gunakan untuk membuat UI deemix milikmu sendiri.',
@@ -74,8 +72,6 @@ const id = {
       text: 'Kalau kamu paham Vue.js (JavaScript), HTML, atau CSS, kamu bisa berkontribusi pada {webui}.',
       webui: 'WebUI'
     },
-    itsFree: 'Perlu diingat bahwa <strong>ini adalah proyek gratis</strong> dan <strong>dukung artis idolamu terlebih dahulu</strong> sebelum mendukung kami sebagai pengembang aplikasi.',
-    notObligated: 'Jangan merasa terpaksa untuk menyumbang, kami tetap menghargai kamu!',
     lincensedUnder: {
       text: 'Pekerjaan ini ada di bawah lisensi {gpl3}.',
       gpl3: 'GNU General Public License 3.0'
